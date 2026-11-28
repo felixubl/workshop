@@ -46,6 +46,47 @@ input[type='number'].field {
 .plan-frame[data-using='select'] #plan [data-hit] {
   cursor: var(--pp-cursor-move);
 }
+.plan-frame[data-using='select'] #plan [data-cursor='col'] {
+  cursor: var(--pp-cursor-resize-col);
+}
+.plan-frame[data-using='select'] #plan [data-cursor='row'] {
+  cursor: var(--pp-cursor-resize-row);
+}
+.plan-frame[data-using='select'] #plan [data-cursor='grab'] {
+  cursor: var(--pp-cursor-grab);
+}
+.plan-frame[data-using='select'] #plan .split {
+  cursor: var(--pp-cursor-point);
+}
+.plan-frame.is-dragging #plan,
+.plan-frame.is-dragging #plan [data-hit],
+.is-carrying #plan,
+.is-carrying .tile {
+  cursor: var(--pp-cursor-pressed);
+}
+
+/* What a press would take hold of. */
+.plan-frame[data-using='select']:not(.is-dragging) #plan .item[data-hit]:hover {
+  stroke: var(--pp-plate-3);
+}
+.plan-frame[data-using='select']:not(.is-dragging) #plan .hit[data-hit^='opening']:hover,
+.plan-frame[data-using='select']:not(.is-dragging) #plan .handle:hover {
+  fill: var(--pp-selection);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pp-space-3);
+  height: clamp(420px, 72vh, 860px);
+}
+.side > .card {
+  min-height: 0;
+  overflow-y: auto;
+}
+.side .inspector {
+  flex: 0 1 auto;
+}
 
 .inspector,
 .inspector section {
@@ -77,6 +118,9 @@ input[type='number'].field {
 .row input[type='number'].field {
   width: 100%;
   min-width: 0;
+}
+.row-stack {
+  grid-template-columns: minmax(0, 1fr);
 }
 .row output {
   font-family: var(--pp-font-mono);
@@ -144,11 +188,106 @@ input[type='number'].field {
   color: var(--pp-muted);
 }
 
+.item-note {
+  margin: var(--pp-space-2) 0 0;
+}
+
+.library {
+  flex: 1 0 14rem;
+  display: grid;
+  align-content: start;
+  gap: var(--pp-space-2);
+}
+.library-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pp-space-2);
+}
+.library .section-label,
+.library .aside-note {
+  margin: 0;
+}
+#find {
+  width: 7.5rem;
+  min-width: 0;
+}
+.shelf {
+  display: grid;
+  gap: var(--pp-space-2);
+}
+.shelf-label {
+  margin: var(--pp-space-2) 0 0;
+  font-family: var(--pp-font-mono);
+  font-size: var(--pp-size-label);
+  letter-spacing: var(--w-track-label);
+  color: var(--pp-muted);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pp-space-2);
+}
+.tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 0.6rem 0.35rem 0.5rem;
+  background: transparent;
+  border: var(--pp-rule-line) solid var(--pp-hair);
+  border-radius: var(--pp-radius-md);
+  color: var(--pp-ink);
+  font-family: var(--pp-font-body);
+  cursor: var(--pp-cursor-grab);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tile:hover {
+  background: var(--pp-tint);
+  border-color: var(--pp-edge);
+}
+.tile:active {
+  transform: var(--w-press);
+}
+.shelf[hidden],
+.tile[hidden] {
+  display: none;
+}
+.tile-art {
+  display: block;
+  width: 56px;
+  height: 40px;
+  margin-bottom: 4px;
+  pointer-events: none;
+}
+.tile-name {
+  font-size: 0.86rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.tile-size {
+  font-family: var(--pp-font-mono);
+  font-size: var(--pp-size-label);
+  color: var(--pp-muted);
+}
+
 @media (max-width: 860px) {
   .planner {
     grid-template-columns: minmax(0, 1fr);
   }
   .plan-frame {
     height: clamp(360px, 62vh, 640px);
+  }
+  .side {
+    height: auto;
+  }
+  .side > .card {
+    flex: none;
+    overflow: visible;
+  }
+  .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
   }
 }

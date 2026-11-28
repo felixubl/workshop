@@ -75,26 +75,16 @@
   <div class="toolbar">
     <div class="group" id="tools">
       <label>Tool</label>
-      <button class="btn-ghost preset is-active" type="button" data-use="select">Select</button>
-      <button class="btn-ghost preset" type="button" data-use="room">Room</button>
-      <button class="btn-ghost preset" type="button" data-use="door">Door</button>
-      <button class="btn-ghost preset" type="button" data-use="window">Window</button>
-      <button class="btn-ghost preset" type="button" data-use="measure">Measure</button>
-    </div>
-
-    <div class="group">
-      <label>Furniture</label>
-      <button class="btn-ghost icon-only" type="button" data-add="rect" aria-label="Add a rectangle" data-tip="Rectangle">
-        <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="miter" aria-hidden="true"><path d="M2.2 4.2h11.6v7.6H2.2Z"></path></svg>
-      </button>
-      <button class="btn-ghost icon-only" type="button" data-add="round" aria-label="Add a round shape" data-tip="Round">
-        <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="8" cy="8" r="5.4"></circle></svg>
-      </button>
+      <button class="btn-ghost preset is-active" type="button" data-use="select" data-tip="Key V">Select</button>
+      <button class="btn-ghost preset" type="button" data-use="room" data-tip="Key R">Room</button>
+      <button class="btn-ghost preset" type="button" data-use="door" data-tip="Key D">Door</button>
+      <button class="btn-ghost preset" type="button" data-use="window" data-tip="Key W">Window</button>
+      <button class="btn-ghost preset" type="button" data-use="measure" data-tip="Key M">Measure</button>
     </div>
 
     <div class="group">
       <label for="snap">Snap</label>
-      <input class="field" type="number" id="snap" min="0" max="100" step="1" value="5" aria-label="Grid step in centimetres" data-tip="Grid step in cm, 0 for none">
+      <input class="field" type="number" id="snap" min="0" max="100" step="1" value="5" aria-label="Grid step in centimetres" data-tip="Grid step in cm, 0 for none. Hold Alt to skip it.">
     </div>
 
     <div class="group">
@@ -122,10 +112,15 @@
       <button class="btn-ghost" type="button" id="open">Open</button>
       <input type="file" id="file" accept=".json,application/json" hidden>
       <button class="btn-ghost" type="button" id="save">Save</button>
-      <button class="btn-primary" type="button" id="export">
+    </div>
+
+    <div class="group">
+      <label>Export</label>
+      <button class="btn-primary" type="button" id="exportPng" data-tip="A picture to send or print">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M8 2.5v7.5M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"></path></svg>
-        Export SVG
+        PNG
       </button>
+      <button class="btn-ghost" type="button" id="exportSvg" data-tip="A drawing to edit, 1 px to the cm">SVG</button>
     </div>
   </div>
 
@@ -139,55 +134,88 @@
       <p class="note" id="hint"></p>
     </div>
 
-    <aside class="card inspector">
-      <section id="planPanel">
-        <p class="section-label">Rooms</p>
-        <div class="room-list" id="roomList"></div>
-        <p class="total" id="total"></p>
-        <p class="aside-note">Your plan is kept in this browser. Save writes it to a file.</p>
-      </section>
+    <div class="side">
+      <aside class="card inspector" aria-label="Selection">
+        <section id="planPanel">
+          <p class="section-label">Rooms</p>
+          <div class="room-list" id="roomList"></div>
+          <p class="total" id="total"></p>
+          <p class="aside-note">Your plan is kept in this browser. Save writes it to a file.</p>
+        </section>
 
-      <section id="roomPanel" hidden>
-        <p class="section-label">Room</p>
-        <label class="row"><span>Name</span><input class="field" type="text" id="roomName" autocomplete="off"></label>
-        <p class="row"><span>Area</span><output id="roomArea"></output></p>
-        <p class="section-label">Walls, inside, cm</p>
-        <div id="wallList"></div>
-        <div class="actions">
-          <button class="btn-ghost" type="button" id="roomDelete">Delete</button>
-        </div>
-      </section>
+        <section id="roomPanel" hidden>
+          <p class="section-label">Room</p>
+          <label class="row"><span>Name</span><input class="field" type="text" id="roomName" autocomplete="off"></label>
+          <p class="row"><span>Area</span><output id="roomArea"></output></p>
+          <p class="section-label">Walls, inside, cm</p>
+          <div id="wallList"></div>
+          <div class="actions">
+            <button class="btn-ghost" type="button" id="roomDelete">Delete</button>
+          </div>
+        </section>
 
-      <section id="openingPanel" hidden>
-        <p class="section-label" id="openingTitle">Door</p>
-        <label class="row"><span>Width, cm</span><input class="field" type="number" id="openingWidth" min="10" step="1"></label>
-        <label class="row"><span>From corner, cm</span><input class="field" type="number" id="openingAt" min="0" step="1" data-tip="From the wall's first corner"></label>
-        <div class="row" id="swingRow">
-          <span>Opens</span>
-          <span class="pair">
-            <button class="btn-ghost preset" type="button" data-swing="in">in</button>
-            <button class="btn-ghost preset" type="button" data-swing="out">out</button>
-          </span>
-        </div>
-        <div class="actions">
-          <button class="btn-ghost" type="button" id="hinge" data-tip="Hinge on the other side">Mirror</button>
-          <button class="btn-ghost" type="button" id="openingDelete">Delete</button>
-        </div>
-      </section>
+        <section id="openingPanel" hidden>
+          <p class="section-label" id="openingTitle">Door</p>
+          <div class="row row-stack" id="leafRow">
+            <span>Type</span>
+            <span class="pair">
+              <button class="btn-ghost preset" type="button" data-leaf="single">single</button>
+              <button class="btn-ghost preset" type="button" data-leaf="double">double</button>
+              <button class="btn-ghost preset" type="button" data-leaf="sliding">sliding</button>
+              <button class="btn-ghost preset" type="button" data-leaf="none">none</button>
+            </span>
+          </div>
+          <label class="row"><span>Width, cm</span><input class="field" type="number" id="openingWidth" min="10" step="1"></label>
+          <label class="row"><span>From corner, cm</span><input class="field" type="number" id="openingAt" min="0" step="1" data-tip="From the wall's first corner"></label>
+          <div class="row" id="swingRow">
+            <span>Opens</span>
+            <span class="pair">
+              <button class="btn-ghost preset" type="button" data-swing="in">in</button>
+              <button class="btn-ghost preset" type="button" data-swing="out">out</button>
+            </span>
+          </div>
+          <div class="actions">
+            <button class="btn-ghost" type="button" id="hinge" data-tip="Hinge on the other side">Mirror</button>
+            <button class="btn-ghost" type="button" id="openingDelete">Delete</button>
+          </div>
+        </section>
 
-      <section id="itemPanel" hidden>
-        <p class="section-label">Furniture</p>
-        <label class="row"><span>Name</span><input class="field" type="text" id="itemName" autocomplete="off" placeholder="Bed, sofa…"></label>
-        <label class="row"><span>Width, cm</span><input class="field" type="number" id="itemWidth" min="1" step="1"></label>
-        <label class="row"><span>Depth, cm</span><input class="field" type="number" id="itemDepth" min="1" step="1"></label>
-        <label class="row"><span>Turn, °</span><input class="field" type="number" id="itemTurn" step="15"></label>
-        <div class="actions">
-          <button class="btn-ghost" type="button" id="itemRotate">Turn 90°</button>
-          <button class="btn-ghost" type="button" id="itemDuplicate">Duplicate</button>
-          <button class="btn-ghost" type="button" id="itemDelete">Delete</button>
+        <section id="itemPanel" hidden>
+          <p class="section-label">Furniture</p>
+          <label class="row"><span>Name</span><input class="field" type="text" id="itemName" autocomplete="off" placeholder="Bed, sofa…"></label>
+          <label class="row"><span>Width, cm</span><input class="field" type="number" id="itemWidth" min="1" step="1"></label>
+          <label class="row"><span>Depth, cm</span><input class="field" type="number" id="itemDepth" min="1" step="1"></label>
+          <label class="row"><span>Turn, °</span><input class="field" type="number" id="itemTurn" step="15"></label>
+          <p class="note item-note" id="itemNote" hidden></p>
+          <div class="actions">
+            <button class="btn-ghost" type="button" id="itemRotate" data-tip="Key T">Turn 90°</button>
+            <button class="btn-ghost" type="button" id="itemDuplicate">Duplicate</button>
+            <button class="btn-ghost" type="button" id="itemFront" data-tip="Draw it over the others">To front</button>
+            <button class="btn-ghost" type="button" id="itemBack" data-tip="Draw it under the others">To back</button>
+            <button class="btn-ghost" type="button" id="itemDelete">Delete</button>
+          </div>
+        </section>
+
+        <section id="groupPanel" hidden>
+          <p class="section-label" id="groupTitle">Pieces</p>
+          <div class="actions">
+            <button class="btn-ghost" type="button" id="groupRotate" data-tip="Key T">Turn 90°</button>
+            <button class="btn-ghost" type="button" id="groupDuplicate">Duplicate</button>
+            <button class="btn-ghost" type="button" id="groupDelete">Delete</button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="card library" aria-labelledby="libraryLabel">
+        <div class="library-head">
+          <p class="section-label" id="libraryLabel">Catalogue</p>
+          <input class="field" type="text" id="find" placeholder="Find" autocomplete="off" aria-label="Find furniture">
         </div>
+        <p class="aside-note">Click a piece to add it, or drag it onto the plan.</p>
+        <div id="shelves"></div>
+        <p class="aside-note" id="libraryEmpty" hidden>Nothing by that name. Box and Round take any size.</p>
       </section>
-    </aside>
+    </div>
   </div>
 </div>
 

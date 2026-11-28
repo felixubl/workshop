@@ -321,10 +321,13 @@ Raster and vector images, type, colour, audio and video.
   moveto, one closepath — one line.
 
 - [Room Planner](room-planner/) — draw rooms to scale in centimetres, put
-  doors and windows in their walls, and place furniture as rectangles and
-  ovals with set sizes. Rooms are traced along the inside face of their walls,
-  so wall lengths and areas are the ones a tape measure gives. The plan is kept
-  in the browser, saved to and opened from a JSON file, and exported as SVG.
+  doors and windows in their walls, and place furniture from a catalogue of
+  38 pieces in typical sizes, drawn as plan symbols. Rooms are traced
+  along the inside face of their walls, so wall lengths and areas are the ones
+  a tape measure gives. A picked piece shows its distance to the nearest wall
+  or piece on each side, and a piece that overlaps another, stands in a wall
+  or blocks a door is hatched and named. The plan is kept in the browser,
+  saved to and opened from a JSON file, and exported as PNG or SVG.
 
 Planned: image, SVG, font, colour, audio and video toolkits.
 
