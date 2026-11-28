@@ -1,0 +1,154 @@
+/* Tool-specific layout only. Faces, buttons, tags, fields, the title and the
+   toolbar come from ../assets/base.css over the vendored system. The plan's own
+   inks are written by script.js, because the exported file needs them too. */
+
+.lede {
+  margin: 0 0 1.6rem;
+}
+
+input[type='number'].field {
+  width: 84px;
+  font-family: var(--pp-font-mono);
+}
+
+.btn-ghost.icon-only {
+  width: var(--pp-target);
+  padding: 0;
+}
+
+.planner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17.5rem;
+  gap: var(--pp-space-4);
+  align-items: start;
+}
+
+.plan-frame {
+  height: clamp(420px, 72vh, 860px);
+  border: var(--pp-rule-structure) solid var(--pp-edge);
+  border-radius: var(--pp-radius-lg);
+  overflow: hidden;
+  margin-bottom: var(--pp-space-3);
+}
+
+#plan {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: var(--pp-cursor-grab);
+}
+.plan-frame:not([data-using='select']) #plan {
+  cursor: var(--pp-cursor-cross);
+}
+.plan-frame[data-using='select'] #plan [data-hit] {
+  cursor: var(--pp-cursor-move);
+}
+
+.inspector,
+.inspector section {
+  display: grid;
+  gap: var(--pp-space-2);
+}
+.inspector .section-label {
+  margin: 0;
+}
+.inspector .section-label:not(:first-child) {
+  margin-top: var(--pp-space-3);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--pp-space-2);
+  margin: 0;
+}
+.row > span:first-child {
+  font-family: var(--pp-font-mono);
+  font-size: var(--pp-size-label);
+  letter-spacing: var(--w-track-label);
+  color: var(--pp-muted);
+}
+.row .stepper,
+.row .field,
+.row input[type='number'].field {
+  width: 100%;
+  min-width: 0;
+}
+.row output {
+  font-family: var(--pp-font-mono);
+  font-size: var(--pp-size-mono);
+}
+
+#wallList {
+  display: grid;
+  gap: var(--pp-space-2);
+}
+
+.pair,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pp-space-2);
+}
+.actions {
+  margin-top: var(--pp-space-3);
+}
+
+.room-list {
+  display: grid;
+}
+.room-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pp-space-2);
+  min-height: var(--pp-target-compact);
+  padding: 0 var(--pp-space-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--pp-radius-sm);
+  font-family: var(--pp-font-body);
+  font-size: 0.95rem;
+  color: var(--pp-ink);
+  text-align: left;
+}
+.room-link:hover {
+  background: var(--pp-tint);
+}
+.room-link:active {
+  transform: var(--w-press);
+}
+
+.room-area,
+.total {
+  font-family: var(--pp-font-mono);
+  font-size: var(--pp-size-mono);
+  color: var(--pp-muted);
+}
+.total {
+  margin: 0;
+  padding: 0 var(--pp-space-2);
+}
+.total:empty {
+  display: none;
+}
+
+.aside-note {
+  margin: var(--pp-space-2) 0 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--pp-muted);
+}
+
+@media (max-width: 860px) {
+  .planner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan-frame {
+    height: clamp(360px, 62vh, 640px);
+  }
+}
