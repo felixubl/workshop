@@ -22,7 +22,7 @@ would make both harder to read. It appears as five squares filled from the
 left plus one word. The key at the foot of the index defines the rungs in use;
 a card carries the rating and nothing more.
 
-No tool is above `fetch` today: sixteen never open a socket, five read public
+No tool is above `fetch` today: seventeen never open a socket, five read public
 data and keep nothing. `store` and `account` are defined ahead of the tools
 that will need them.
 
@@ -319,6 +319,15 @@ Raster and vector images, type, colour, audio and video.
   border round the picture, so a shape as large as the whole drawing and no
   longer than its own bounding box is dropped. What comes out is one path, one
   moveto, one closepath — one line.
+
+- [Room Planner](room-planner/) — draw rooms to scale in centimetres, put
+  doors and windows in their walls, and place furniture from a catalogue of
+  38 pieces in typical sizes, drawn as plan symbols. Rooms are traced
+  along the inside face of their walls, so wall lengths and areas are the ones
+  a tape measure gives. A picked piece shows its distance to the nearest wall
+  or piece on each side, and a piece that overlaps another, stands in a wall
+  or blocks a door is hatched and named. The plan is kept in the browser,
+  saved to and opened from a JSON file, and exported as PNG or SVG.
 
 Planned: image, SVG, font, colour, audio and video toolkits.
 
