@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Route Sheet — Felix' Workshop</title>
-<meta name="description" content="Turn a GPX file or map link into a printable route.">
+<meta name="description" content="Printable route sheet from GPX or map link.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -70,26 +70,26 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Turn a GPX file or map link into a printable route.</p>
+  <p class="lede">Printable route sheet from GPX or map link.</p>
 
   <section class="intake" id="intake">
     <div class="dropzone" id="dropzone">
-      <p><strong>Drop a route here</strong>, or <button class="btn-ghost" type="button" id="pick">choose a file</button></p>
+      <p><strong>Drop route</strong> or <button class="btn-ghost" type="button" id="pick">choose file</button></p>
       <p class="dropzone-formats"><code>GPX</code> <code>TCX</code> <code>KML</code> <code>KMZ</code> <code>GeoJSON</code></p>
       <input type="file" id="file" accept=".gpx,.tcx,.kml,.kmz,.json,.geojson,.txt,.xml" hidden>
     </div>
 
     <div class="paste">
-      <label class="section-label" for="pasted">Or paste a map link or coordinates</label>
+      <label class="section-label" for="pasted">Paste link or coordinates</label>
       <textarea class="field" id="pasted" rows="3" spellcheck="false" autocomplete="off"
         placeholder="https://www.google.com/maps/dir/…&#10;48.20817, 16.37381&#10;47.07071, 15.43949"></textarea>
       <div class="group">
         <button class="btn-primary" type="button" id="read">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M2.5 3.5h11v9h-11z"></path><path d="M2.5 6.5h11M6 6.5v6"></path></svg>
-          Read the route
+          Read
         </button>
-        <button class="btn-ghost" type="button" id="example">Example route</button>
-        <button class="btn-ghost" type="button" id="clear" hidden>Start again</button>
+        <button class="btn-ghost" type="button" id="example">Example</button>
+        <button class="btn-ghost" type="button" id="clear" hidden>Clear</button>
       </div>
     </div>
   </section>
@@ -97,8 +97,7 @@
   <p class="hint" id="hint" hidden></p>
 
   <div class="card prompt" id="empty">
-    <p>Links from Google Maps, Waze, Apple Maps, OpenStreetMap or Bing give only
-    the stops, joined by straight dashed lines. A GPX file gives the full path.</p>
+    <p>Map links give stops only (straight lines). GPX gives the full path.</p>
   </div>
 
   <section id="workbench" hidden>
@@ -109,18 +108,18 @@
       </div>
 
       <div class="group">
-        <label for="grain">Instructions</label>
-        <select class="field" id="grain" data-tip="Which bends to list">
-          <option value="auto" selected>Match the route</option>
-          <option value="fine">Every corner</option>
-          <option value="normal">The turns</option>
-          <option value="coarse">The junctions</option>
+        <label for="grain">Turns</label>
+        <select class="field" id="grain">
+          <option value="auto" selected>Auto</option>
+          <option value="fine">Fine</option>
+          <option value="normal">Normal</option>
+          <option value="coarse">Junctions</option>
         </select>
       </div>
 
       <div class="group">
         <label for="detail">Detail pages</label>
-        <input class="field num narrow" type="number" id="detail" min="0" max="24" step="1" value="0" data-tip="Close-up maps, one per page">
+        <input class="field num narrow" type="number" id="detail" min="0" max="24" step="1" value="0" data-tip="Close-up map pages">
       </div>
 
       <div class="group">
@@ -136,7 +135,7 @@
         <label for="units">Units</label>
         <select class="field" id="units">
           <option value="metric" selected>Metric</option>
-          <option value="imperial">Miles &amp; feet</option>
+          <option value="imperial">Imperial</option>
         </select>
       </div>
 
@@ -156,8 +155,7 @@
 
     <p class="custody-note" id="custodyNote">
       <span class="custody-dot" aria-hidden="true"></span>
-      <span id="custodyText">Nothing leaves this page. With a map, tiles come from
-      <code>tile.openstreetmap.org</code>.</span>
+      <span id="custodyText">Local only. With a map, tiles load from <code>tile.openstreetmap.org</code>.</span>
     </p>
 
     <div class="bench">
@@ -177,7 +175,7 @@
           </div>
           <div class="map-stage">
             <canvas id="map" width="900" height="640"></canvas>
-            <p class="map-busy" id="mapBusy" hidden>fetching map squares…</p>
+            <p class="map-busy" id="mapBusy" hidden>fetching tiles…</p>
           </div>
           <p class="map-credit" id="mapCredit" hidden></p>
         </div>
@@ -200,7 +198,7 @@
     <div class="result-bar">
       <p class="section-label">Instructions</p>
       <div class="group">
-        <button class="btn-ghost" type="button" id="copyCues">Copy as text</button>
+        <button class="btn-ghost" type="button" id="copyCues">Copy</button>
         <button class="btn-primary" type="button" id="download">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M8 2v8M4.5 7.5 8 11l3.5-3.5M2.5 13.5h11"></path></svg>
           Download PDF

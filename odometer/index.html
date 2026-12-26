@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Odometer — Felix' Workshop</title>
-<meta name="description" content="Count in any base from 2 to 16.">
+<meta name="description" content="Count in bases 2 to 16.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -70,7 +70,7 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Count in any base from 2 to 16.</p>
+  <p class="lede">Count in bases 2 to 16.</p>
 
   <div class="toolbar">
     <div class="group">
@@ -80,7 +80,7 @@
       <button class="btn-ghost preset" type="button" data-base="8">8</button>
       <button class="btn-ghost preset" type="button" data-base="10">10</button>
       <button class="btn-ghost preset" type="button" data-base="16">16</button>
-      <input class="field" type="number" id="base" min="2" max="16" step="1" value="2" aria-label="Base" data-tip="Past 9 the digits are A to F">
+      <input class="field" type="number" id="base" min="2" max="16" step="1" value="2" aria-label="Base">
     </div>
 
     <div class="group">
@@ -91,17 +91,17 @@
 
     <div class="group">
       <label for="speed">Speed</label>
-      <input class="field" type="number" id="speed" min="1" max="30" step="1" value="2" aria-label="Counts per second" data-tip="Counts per second">
+      <input class="field" type="number" id="speed" min="1" max="30" step="1" value="2" aria-label="Counts per second">
     </div>
 
     <div class="group">
       <label for="jump">Set to</label>
-      <input class="field field--wide" type="number" id="jump" min="0" step="1" value="0" aria-label="Set the reels to a number" data-tip="A number in base 10">
+      <input class="field field--wide" type="number" id="jump" min="0" step="1" value="0" aria-label="Set the reels to a number">
     </div>
 
     <div class="group">
-      <button class="btn-ghost" type="button" id="down" data-tip="Down arrow key">−1</button>
-      <button class="btn-ghost" type="button" id="up" data-tip="Up arrow key">+1</button>
+      <button class="btn-ghost" type="button" id="down">−1</button>
+      <button class="btn-ghost" type="button" id="up">+1</button>
       <button class="btn-ghost" type="button" id="run">run</button>
       <button class="btn-ghost" type="button" id="reset">reset</button>
     </div>
@@ -124,7 +124,7 @@
     </div>
     <button class="key-slab" type="button" id="slab" aria-label="Count one up">
       <span class="key-cap">+1</span>
-      <span class="key-say">or click a reel</span>
+      <span class="key-say">click a reel</span>
     </button>
   </div>
 

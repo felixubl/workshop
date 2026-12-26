@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Neural Network — Felix' Workshop</title>
-<meta name="description" content="Build and train a small neural network.">
+<meta name="description" content="Build and train a small network.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -71,7 +71,7 @@
   <div class="spine"></div>
 
   <section class="nb-intro">
-    <p class="lede">Build and train a small neural network.</p>
+    <p class="lede">Build and train a small network.</p>
   </section>
 
   <section>
@@ -82,22 +82,22 @@
         <select id="dataset"></select>
       </div>
       <div class="group">
-        <label class="checkbox" data-tip="Each column to mean 0, spread 1"><input type="checkbox" id="normalise" checked> normalise inputs</label>
+        <label class="checkbox" data-tip="Mean 0, std 1"><input type="checkbox" id="normalise" checked> normalise</label>
       </div>
       <div class="group">
-        <label for="split">hold back %</label>
-        <input type="number" id="split" min="0" max="60" step="5" value="25" data-tip="Rows kept out of training">
+        <label for="split">test %</label>
+        <input type="number" id="split" min="0" max="60" step="5" value="25">
       </div>
       <div class="group">
         <label for="seed">seed</label>
-        <input type="text" id="seed" value="1" size="6" class="field" data-tip="Same seed, same run">
+        <input type="text" id="seed" value="1" size="6" class="field">
       </div>
       <div class="group">
-        <label for="init">start from</label>
-        <select id="init" data-tip="Starting weights">
-          <option value="auto">sensible random</option>
-          <option value="zeros">all zeros</option>
-          <option value="big">much too large</option>
+        <label for="init">init</label>
+        <select id="init">
+          <option value="auto">auto</option>
+          <option value="zeros">zeros</option>
+          <option value="big">too large</option>
         </select>
       </div>
     </div>
@@ -118,7 +118,7 @@
       </div>
       <figure class="nb-figure nb-net">
         <canvas id="netCanvas" height="240"></canvas>
-        <figcaption>Thicker lines are larger weights. Blue is positive, red negative.</figcaption>
+        <figcaption>Blue +, red −, width = weight.</figcaption>
       </figure>
     </div>
   </section>
@@ -128,23 +128,23 @@
     <div class="toolbar">
       <div class="group">
         <label for="lr">learning rate</label>
-        <input type="number" id="lr" min="0.0001" max="100" step="0.05" value="0.4" data-tip="Step size">
+        <input type="number" id="lr" min="0.0001" max="100" step="0.05" value="0.4">
       </div>
       <div class="group">
         <label for="batch">batch</label>
-        <input type="number" id="batch" min="1" max="100000" step="8" value="256" data-tip="Rows per update">
+        <input type="number" id="batch" min="1" max="100000" step="8" value="256">
       </div>
       <div class="group">
         <label for="momentum">momentum</label>
-        <input type="number" id="momentum" min="0" max="0.99" step="0.05" value="0.9" data-tip="Share of the last step kept">
+        <input type="number" id="momentum" min="0" max="0.99" step="0.05" value="0.9" data-tip="Previous step weight">
       </div>
       <div class="group">
         <label for="epochs">epochs</label>
-        <input type="number" id="epochs" min="1" max="1000000" step="100" value="400" data-tip="Passes over the data">
+        <input type="number" id="epochs" min="1" max="1000000" step="100" value="400">
       </div>
       <div class="group">
         <button type="button" class="btn-primary" id="train">train</button>
-        <button type="button" class="btn-ghost" id="step">one epoch</button>
+        <button type="button" class="btn-ghost" id="step">step</button>
         <button type="button" class="btn-ghost" id="reset">reset</button>
       </div>
     </div>
@@ -192,7 +192,7 @@
     <div class="nb-viewbar">
       <p class="section-label">Your best</p>
       <div class="group" id="recordTools" hidden>
-        <button type="button" class="btn-ghost" id="forgetAll" data-tip="No undo">forget all</button>
+        <button type="button" class="btn-ghost" id="forgetAll">forget all</button>
       </div>
     </div>
     <p class="note" id="bestNote"></p>
@@ -208,23 +208,23 @@
 
   <section>
     <p class="section-label">One row</p>
-    <p class="note">Enter one row. Click a value to pin its unit.</p>
+    <p class="note">Click a value to pin its unit.</p>
     <div class="toolbar" id="probeFields"></div>
     <div id="probeOut"></div>
   </section>
 
   <section>
     <p class="section-label">Your data</p>
-    <p class="note">CSV, one row per example. Inputs must be numbers. The last column is the answer. Nothing is uploaded.</p>
+    <p class="note">Numeric CSV; last column is target. Local only.</p>
     <label class="dropzone" id="drop">
-      <strong>Drop a CSV here</strong>
+      <strong>Drop a CSV</strong>
       or choose a file
       <input type="file" id="file" accept=".csv,text/csv,text/plain">
     </label>
     <div class="nb-paste">
-      <label class="section-label" for="paste">or paste it</label>
+      <label class="section-label" for="paste">paste</label>
       <textarea id="paste" class="field" rows="4" spellcheck="false" placeholder="x,y,label&#10;1.2,0.4,a&#10;0.3,1.9,b"></textarea>
-      <button type="button" class="btn-ghost" id="usePaste">use this</button>
+      <button type="button" class="btn-ghost" id="usePaste">load</button>
     </div>
   </section>
 

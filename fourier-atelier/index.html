@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fourier Drawing — Felix' Workshop</title>
-<meta name="description" content="Draw an SVG with a chain of rotating circles.">
+<meta name="description" content="Draw an SVG with rotating circles.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -70,13 +70,13 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Draw an SVG with a chain of rotating circles.</p>
+  <p class="lede">Draw an SVG with rotating circles.</p>
 
   <label class="dropzone dz-open" id="drop">
     <input type="file" id="file" accept="image/svg+xml,.svg">
-    <span class="dz-head">Drop an SVG here</span>
-    <span class="dz-pick">or press to choose a file</span>
-    <span class="dz-note">Nothing is uploaded.</span>
+    <span class="dz-head">Drop SVG</span>
+    <span class="dz-pick">or choose file</span>
+    <span class="dz-note">Local only.</span>
   </label>
 
   <p class="sheet-note" id="status"></p>
@@ -110,8 +110,8 @@
         <select id="exportSize" aria-label="Export size">
           <option>512</option><option selected>1024</option><option>2048</option><option>4096</option>
         </select>
-        <button class="btn-ghost" type="button" id="savePng" disabled data-tip="Whole drawing on white">PNG</button>
-        <button class="btn-ghost" type="button" id="saveSvg" disabled data-tip="One closed path">SVG</button>
+        <button class="btn-ghost" type="button" id="savePng" disabled>PNG</button>
+        <button class="btn-ghost" type="button" id="saveSvg" disabled>SVG</button>
       </div>
     </div>
 
@@ -124,7 +124,7 @@
     <div class="toolbar">
       <div class="group">
         <label for="samples">Samples</label>
-        <select id="samples" aria-label="Points on the line" data-tip="Points on the line. Limits the circles">
+        <select id="samples" aria-label="Points on the line" data-tip="Max circles">
           <option>1024</option><option>2048</option><option selected>8192</option>
           <option>16384</option><option>32768</option>
         </select>
@@ -140,7 +140,7 @@
     </div>
 
     <div class="result-bar">
-      <p class="section-label">The function</p>
+      <p class="section-label">Terms</p>
       <code class="readout" id="fnCount"></code>
     </div>
 
@@ -170,18 +170,18 @@
         <input class="field" type="number" id="rows" min="1" max="500" value="24" aria-label="Terms to list">
       </div>
       <div class="group">
-        <button class="btn-ghost" type="button" id="copyCsv" data-tip="Every term as CSV">Copy the terms</button>
-        <button class="btn-ghost" type="button" id="copyCode" data-tip="A JavaScript f(t)">Copy as code</button>
+        <button class="btn-ghost" type="button" id="copyCsv">Copy CSV</button>
+        <button class="btn-ghost" type="button" id="copyCode">Copy JS</button>
       </div>
     </div>
 
     <details class="innards">
-      <summary>Reading the SVG</summary>
+      <summary>SVG parsing</summary>
 
       <div class="toolbar">
         <div class="group">
           <label for="step">Sampling step</label>
-          <input type="range" id="step" min="0.3" max="6" step="0.1" value="1.2" aria-label="Sampling step" data-tip="Smaller keeps more detail">
+          <input type="range" id="step" min="0.3" max="6" step="0.1" value="1.2" aria-label="Sampling step">
         </div>
         <div class="group">
           <label for="tolerance">Simplify</label>
@@ -196,7 +196,7 @@
           <input class="field" type="number" id="maxloops" min="1" max="4000" value="1200" aria-label="How many shapes to keep, longest first">
         </div>
         <div class="group">
-          <label class="checkbox" data-tip="Ignores a rectangle behind the drawing"><input type="checkbox" id="dropBg" checked> Drop background</label>
+          <label class="checkbox"><input type="checkbox" id="dropBg" checked> Drop background</label>
         </div>
       </div>
     </details>

@@ -24,18 +24,18 @@ const STORE = "room-planner";
 const HISTORY = 200;
 
 const HINTS = {
-  select: "Drag to move. Drag empty space to pan, Shift + drag to pick several. Pinch or Ctrl + scroll to zoom.",
-  room: "Click each corner, then the first one again to close. Or drag a rectangle.",
-  door: "Click a wall to put a door in it.",
-  window: "Click a wall to put a window in it.",
-  measure: "Drag between two points.",
+  select: "Shift+drag multi-selects · Ctrl+scroll zooms.",
+  room: "Click corners, or drag a rectangle.",
+  door: "",
+  window: "",
+  measure: "",
 };
 
 const PICKED_HINTS = {
-  room: "Drag a wall or a corner. Click a + to add a corner, double-click a corner to remove it.",
-  opening: "Drag it along its wall or onto another wall.",
-  item: "Drag the circle to turn it and the squares to resize it. Hold Alt to place it without snapping.",
-  items: "Drag one to move them all. Shift + click adds or removes a piece.",
+  room: "Click + to add corner · double-click to remove.",
+  opening: "",
+  item: "Alt ignores snap.",
+  items: "Shift+click toggles selection.",
 };
 
 const frame = document.getElementById("planFrame");

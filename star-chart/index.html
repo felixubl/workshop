@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Star Chart — Felix' Workshop</title>
-<meta name="description" content="See the sky for any place and time.">
+<meta name="description" content="Sky map for any place and time.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -70,13 +70,13 @@
 
   <div class="spine"></div>
 
-  <p class="lede">See the sky for any place and time.</p>
+  <p class="lede">Sky map for any place and time.</p>
 
   <div class="toolbar">
     <div class="group">
       <label for="place">Place</label>
       <input class="field place" type="search" id="place" placeholder="Vienna, or 48.21, 16.37" autocomplete="off" aria-label="Place name or coordinates">
-      <button class="btn-ghost" type="button" id="here" data-tip="Use my location">here</button>
+      <button class="btn-ghost" type="button" id="here">here</button>
     </div>
 
     <div class="group">
@@ -88,16 +88,16 @@
     <div class="group">
       <button class="btn-ghost" type="button" id="play">play</button>
       <select id="rate" aria-label="Play speed">
-        <option value="60">a minute a second</option>
-        <option value="600" selected>ten minutes a second</option>
-        <option value="3600">an hour a second</option>
-        <option value="86400">a day a second</option>
+        <option value="60">1 min/s</option>
+        <option value="600" selected>10 min/s</option>
+        <option value="3600">1 hr/s</option>
+        <option value="86400">1 day/s</option>
       </select>
     </div>
 
     <div class="group">
       <label for="limit">Faintest</label>
-      <input class="field" type="number" id="limit" min="1" max="6.5" step="0.5" value="5" aria-label="Faintest magnitude drawn" data-tip="Star magnitude, higher is fainter">
+      <input class="field" type="number" id="limit" min="1" max="6.5" step="0.5" value="5" aria-label="Faintest magnitude drawn" data-tip="Limiting magnitude">
       <span class="tag readout" id="countOut">—</span>
     </div>
 
@@ -151,7 +151,7 @@
         <button class="btn-ghost preset" type="button" id="zoomIn" aria-label="Zoom in">+</button>
         <span class="tag readout" id="fovOut">—</span>
       </div>
-      <p class="view-hint">Drag to turn · scroll to zoom · or use the arrow keys and + −</p>
+      <p class="view-hint">Drag · scroll · arrow keys</p>
     </div>
   </div>
 

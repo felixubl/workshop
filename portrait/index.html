@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portrait — Felix' Workshop</title>
-<meta name="description" content="Turn a photo of a face into a black and white image.">
+<meta name="description" content="Face photo to 1-bit monochrome SVG.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -70,14 +70,14 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Turn a photo of a face into a black and white image.</p>
+  <p class="lede">Face photo to 1-bit monochrome SVG.</p>
 
   <label class="dropzone dz-open" id="drop">
     <input type="file" id="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
-    <span class="dz-head">Drop a portrait here</span>
-    <span class="dz-pick">or press to choose a file</span>
-    <span class="dz-formats">JPEG, PNG or WebP</span>
-    <span class="dz-note">Nothing is uploaded.</span>
+    <span class="dz-head">Drop a photo</span>
+    <span class="dz-pick">or choose file</span>
+    <span class="dz-formats">JPEG &middot; PNG &middot; WebP</span>
+    <span class="dz-note">Local only.</span>
   </label>
 
   <p class="sheet-note" id="status"></p>
@@ -91,11 +91,11 @@
       </div>
       <div class="group">
         <label for="exportSize">Export</label>
-        <select id="exportSize" aria-label="Export size" data-tip="Pixels across">
+        <select id="exportSize" aria-label="Export size">
           <option>512</option><option>1024</option><option selected>2048</option><option>4096</option>
         </select>
         <button class="btn-ghost" type="button" id="savePng" disabled>PNG</button>
-        <button class="btn-ghost" type="button" id="saveSvg" disabled data-tip="Traced outlines">SVG</button>
+        <button class="btn-ghost" type="button" id="saveSvg" disabled>SVG</button>
       </div>
     </div>
 
@@ -105,7 +105,7 @@
       </figure>
 
       <div class="side">
-        <p class="section-label">Method for this part</p>
+        <p class="section-label">Method</p>
         <div class="thumbs">
           <button class="thumb" type="button" data-m="otsu"><canvas id="th_otsu"></canvas><span>Otsu</span></button>
           <button class="thumb" type="button" data-m="sauvola"><canvas id="th_sauvola"></canvas><span>Sauvola</span></button>
@@ -126,12 +126,12 @@
 
     <div class="toolbar">
       <div class="group">
-        <label for="lmode">This part is</label>
+        <label for="lmode">Mode</label>
         <select id="lmode" aria-label="How this part is drawn">
-          <option value="method">reduced by a method</option>
-          <option value="solid">solid black</option>
-          <option value="paper">left blank</option>
-          <option value="off">dropped</option>
+          <option value="method">Method</option>
+          <option value="solid">Solid</option>
+          <option value="paper">Blank</option>
+          <option value="off">Off</option>
         </select>
       </div>
       <div class="group" id="lmethodWrap">
@@ -144,7 +144,7 @@
         </select>
       </div>
       <div class="group">
-        <button class="btn-ghost" type="button" id="applyAll">Copy to every part</button>
+        <button class="btn-ghost" type="button" id="applyAll">Apply to all</button>
       </div>
     </div>
 
@@ -152,7 +152,7 @@
       <div class="toolbar">
         <div class="group">
           <label for="lflatten">Flatten light</label>
-          <input type="range" id="lflatten" min="0" max="60" step="2" value="24" aria-label="Flatten the lighting" data-tip="Evens out shadows">
+          <input type="range" id="lflatten" min="0" max="60" step="2" value="24" aria-label="Flatten the lighting">
         </div>
         <div class="group">
           <label for="lcontrast">Contrast</label>
@@ -168,7 +168,7 @@
         </div>
         <div class="group">
           <label for="lbias">Bias</label>
-          <input type="range" id="lbias" min="-0.25" max="0.25" step="0.01" value="0" aria-label="Push the threshold either way" data-tip="More ink to the left">
+          <input type="range" id="lbias" min="-0.25" max="0.25" step="0.01" value="0" aria-label="Push the threshold either way" data-tip="More ink left">
         </div>
         <div class="group">
           <label for="ldespeckle">Despeckle</label>
@@ -214,20 +214,20 @@
     <div class="toolbar">
       <div class="group">
         <label for="binres">Detail</label>
-        <select id="binres" aria-label="Working resolution" data-tip="Pixels across">
+        <select id="binres" aria-label="Working resolution">
           <option>320</option><option>480</option><option selected>720</option>
           <option>1000</option><option>1400</option><option>2000</option>
         </select>
       </div>
       <div class="group">
-        <label class="checkbox" data-tip="Drops specks outside the head"><input type="checkbox" id="limitToMatte" checked> Trim to the head</label>
+        <label class="checkbox"><input type="checkbox" id="limitToMatte" checked> Trim to head</label>
         <label class="checkbox"><input type="checkbox" id="invert"> Invert</label>
       </div>
       <div class="group">
         <label for="vtol">SVG</label>
-        <input type="range" id="vtol" min="0" max="3" step="0.1" value="0.6" aria-label="SVG simplify" data-tip="Simplify">
-        <input type="range" id="vsmooth" min="0" max="3" step="1" value="1" aria-label="SVG smoothing" data-tip="Smoothing">
-        <input class="field" type="number" id="vmin" min="0" max="500" value="6" aria-label="Smallest outline to keep" data-tip="Smallest outline">
+        <input type="range" id="vtol" min="0" max="3" step="0.1" value="0.6" aria-label="SVG simplify">
+        <input type="range" id="vsmooth" min="0" max="3" step="1" value="1" aria-label="SVG smoothing">
+        <input class="field" type="number" id="vmin" min="0" max="500" value="6" aria-label="Smallest outline to keep">
       </div>
     </div>
 
@@ -237,7 +237,7 @@
       <div class="toolbar">
         <div class="group">
           <label for="grow">Crop margin</label>
-          <input type="range" id="grow" min="0.1" max="1.6" step="0.05" value="0.85" aria-label="How far past the face to crop" data-tip="Too tight cuts off hair">
+          <input type="range" id="grow" min="0.1" max="1.6" step="0.05" value="0.85" aria-label="How far past the face to crop">
         </div>
         <div class="group">
           <label for="neck">Neck cut</label>
@@ -281,7 +281,7 @@
           <label class="checkbox"><input type="checkbox" id="showRings"> Feature rings</label>
         </div>
         <div class="group">
-          <button class="btn-ghost" type="button" id="save">Save the cutout</button>
+          <button class="btn-ghost" type="button" id="save">Save cutout</button>
         </div>
       </div>
 

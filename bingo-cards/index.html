@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bingo Cards — Felix' Workshop</title>
-<meta name="description" content="Print bingo cards from your own list of words.">
+<meta name="description" content="Printable bingo cards from your words.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -70,7 +70,7 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Print bingo cards from your own list of words.</p>
+  <p class="lede">Printable bingo cards from your words.</p>
 
   <div class="toolbar">
     <div class="group">
@@ -108,8 +108,7 @@
 
     <div class="group">
       <label id="markLabel">Image</label>
-      <button class="btn-ghost" type="button" id="markPick" aria-describedby="markLabel"
-        data-tip="Printed on every card">Choose a file</button>
+      <button class="btn-ghost" type="button" id="markPick" aria-describedby="markLabel">Choose</button>
       <input type="file" id="markFile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden>
       <span class="mark-set" id="markSet" hidden>
         <span class="mark-chip">
@@ -137,13 +136,13 @@
       <div class="result-bar">
         <p class="section-label">Squares</p>
         <div class="group">
-          <button class="btn-ghost" type="button" id="example">Example list</button>
+          <button class="btn-ghost" type="button" id="example">Example</button>
           <button class="btn-ghost" type="button" id="clearItems">Clear</button>
         </div>
       </div>
       <textarea class="field list" id="items" rows="14" spellcheck="false"
-        placeholder="One square per line.&#10;&#10;Someone says “circle back”&#10;You're on mute&#10;Screen sharing fails&#10;…"></textarea>
-      <p class="sheet-note" id="itemsNote">Nothing typed yet.</p>
+        placeholder="One square per line…"></textarea>
+      <p class="sheet-note" id="itemsNote"></p>
     </section>
 
     <section class="count">
@@ -166,9 +165,9 @@
 
   <div class="toolbar make">
     <div class="group">
-      <label for="wanted">Cards to make</label>
+      <label for="wanted">Cards</label>
       <input class="field num" type="number" id="wanted" min="1" max="500" step="1" value="12">
-      <button class="btn-ghost" type="button" id="maxOut" data-tip="Up to 500">Most possible</button>
+      <button class="btn-ghost" type="button" id="maxOut" data-tip="Max 500">Max</button>
     </div>
 
     <div class="group">
@@ -180,20 +179,20 @@
     <div class="group">
       <button class="btn-primary" type="button" id="build">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M2.5 2.5h11v11h-11z"></path><path d="M6.2 2.5v11M9.8 2.5v11M2.5 6.2h11M2.5 9.8h11"></path></svg>
-        Deal the cards
+        Deal
       </button>
     </div>
   </div>
 
   <div class="card prompt" id="empty">
-    Press <strong>Deal the cards</strong> to see them here. Nothing is uploaded.
+    Local only.
   </div>
 
   <section id="results" hidden>
     <div class="result-bar">
       <p class="section-label">Cards</p>
       <div class="group">
-        <button class="btn-ghost" type="button" id="copyList">Copy caller's list</button>
+        <button class="btn-ghost" type="button" id="copyList">Copy list</button>
         <button class="btn-primary" type="button" id="download">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M8 2v8M4.5 7.5 8 11l3.5-3.5M2.5 13.5h11"></path></svg>
           Download PDF

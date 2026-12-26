@@ -305,7 +305,7 @@
 
     if (selectedOpps.length === 0) {
       statPlanned.textContent = "0 days";
-      statPlannedSub.textContent = "Select cards below to build a leave plan";
+      statPlannedSub.textContent = "";
       clearPlanBtn.hidden = true;
       clearPlanBtn.disabled = true;
       exportIcsBtn.disabled = true;
@@ -342,7 +342,7 @@
     oppCount.textContent = visible.length + (visible.length === 1 ? " break" : " breaks");
 
     if (!visible.length) {
-      oppList.innerHTML = '<div class="card opp-empty">No opportunities match the current filter. Try raising Max leave or switching the filter to All.</div>';
+      oppList.innerHTML = '<div class="card opp-empty">No breaks match this filter.</div>';
     } else {
       oppList.innerHTML = visible.map(function (opp) {
         var isSelected = !!selectedSet[opp.id];
@@ -356,9 +356,9 @@
         var schoolBadge = "";
         if (meta.hasSchoolHolidays) {
           if (opp.schoolOverlaps.length) {
-            schoolBadge = '<span class="tag tag--school">School holiday: ' + esc(opp.schoolOverlaps.join(", ")) + '</span>';
+            schoolBadge = '<span class="tag tag--school">School: ' + esc(opp.schoolOverlaps.join(", ")) + '</span>';
           } else {
-            schoolBadge = '<span class="tag tag--quiet">Outside school holidays</span>';
+            schoolBadge = '<span class="tag tag--quiet">No school holiday</span>';
           }
         }
 
@@ -381,8 +381,8 @@
         }).join("");
 
         var actionText = opp.leaveDays === 0
-          ? "No leave needed"
-          : "Book " + opp.leaveDates.map(function (l) { return formatShortDate(l.date); }).join(", ");
+          ? "0 leave"
+          : "Take " + opp.leaveDates.map(function (l) { return formatShortDate(l.date); }).join(", ");
 
         return (
           '<article class="opp-card' + (isSelected ? " is-selected" : "") + '">' +
@@ -398,7 +398,7 @@
             '<div class="opp-foot">' +
               '<span class="opp-action-text">' + esc(actionText) + '</span>' +
               '<button class="btn-ghost opp-select-btn' + (isSelected ? " is-selected" : "") + '" type="button" data-toggle-opp="' + esc(opp.id) + '">' +
-                (isSelected ? "In plan" : "+ Add to plan") +
+                (isSelected ? "Planned" : "+ Plan") +
               '</button>' +
             '</div>' +
           '</article>'
@@ -526,8 +526,8 @@
     }).join("");
 
     schoolSheetNote.textContent = hasProjected
-      ? "Projected from Austrian Schulzeitgesetz rules for " + state.year + " (statutory Semesterferien rotation may vary by BMBWF ordinance). Schools may also add schulautonome Tage."
-      : "Based on BMBWF / Schulzeitgesetz dates for " + regionName + " (" + state.year + "). Individual schools may add schulautonome Tage.";
+      ? "Projected (Schulzeitgesetz) · excludes schulautonome Tage."
+      : "BMBWF dates · excludes schulautonome Tage.";
   }
 
   function downloadIcs() {

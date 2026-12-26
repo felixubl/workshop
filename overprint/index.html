@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Overprint — Felix' Workshop</title>
-<meta name="description" content="Overlap coloured shapes and see how their colours mix.">
+<meta name="description" content="Mix overlapping ink or light shapes.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -70,7 +70,7 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Overlap coloured shapes and see how their colours mix.</p>
+  <p class="lede">Mix overlapping ink or light shapes.</p>
 
   <div class="toolbar">
     <div class="group">
@@ -78,36 +78,36 @@
       <input class="field" type="number" id="sheetWidth" min="40" max="4000" value="640" aria-label="Sheet width">
       <span class="dim-sep" aria-hidden="true">&times;</span>
       <input class="field" type="number" id="sheetHeight" min="40" max="4000" value="480" aria-label="Sheet height">
-      <button class="btn-ghost" id="setSheet">Set sheet</button>
+      <button class="btn-ghost" id="setSheet">Set</button>
     </div>
     <div class="group" id="sheetPresets">
       <label>Sizes</label>
-      <button class="btn-ghost preset" type="button" data-w="640" data-h="480" data-tip="4:3">640&times;480</button>
+      <button class="btn-ghost preset" type="button" data-w="640" data-h="480">640&times;480</button>
       <button class="btn-ghost preset" type="button" data-w="800" data-h="800">800&times;800</button>
-      <button class="btn-ghost preset" type="button" data-w="1200" data-h="675" data-tip="16:9">1200&times;675</button>
+      <button class="btn-ghost preset" type="button" data-w="1200" data-h="675">1200&times;675</button>
       <button class="btn-ghost preset" type="button" data-w="595" data-h="842" data-tip="A4 portrait">595&times;842</button>
       <button class="btn-ghost preset" type="button" data-w="842" data-h="595" data-tip="A4 landscape">842&times;595</button>
     </div>
     <div class="group">
       <label>Add</label>
-      <button class="btn-ghost icon-only" type="button" data-add="square" aria-label="Add a square" data-tip="Square">
+      <button class="btn-ghost icon-only" type="button" data-add="square" aria-label="Add a square">
         <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="miter" aria-hidden="true"><path d="M2.8 2.8h10.4v10.4H2.8Z"></path></svg>
       </button>
-      <button class="btn-ghost icon-only" type="button" data-add="circle" aria-label="Add a circle" data-tip="Circle">
+      <button class="btn-ghost icon-only" type="button" data-add="circle" aria-label="Add a circle">
         <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="8" cy="8" r="5.4"></circle></svg>
       </button>
-      <button class="btn-ghost icon-only" type="button" data-add="triangle" aria-label="Add a triangle" data-tip="Triangle">
+      <button class="btn-ghost icon-only" type="button" data-add="triangle" aria-label="Add a triangle">
         <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="miter" aria-hidden="true"><path d="M8 2.4 13.6 13H2.4Z"></path></svg>
       </button>
-      <button class="btn-ghost icon-only" type="button" data-add="hexagon" aria-label="Add a hexagon" data-tip="Hexagon">
+      <button class="btn-ghost icon-only" type="button" data-add="hexagon" aria-label="Add a hexagon">
         <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="miter" aria-hidden="true"><path d="M8 2.2 13.2 5.1v5.8L8 13.8 2.8 10.9V5.1Z"></path></svg>
       </button>
     </div>
 
     <div class="group">
       <label>Mixing</label>
-      <button class="btn-ghost preset is-active" type="button" data-model="ink" data-tip="Overlaps get darker">Ink</button>
-      <button class="btn-ghost preset" type="button" data-model="light" data-tip="Overlaps get lighter">Light</button>
+      <button class="btn-ghost preset is-active" type="button" data-model="ink" data-tip="Multiply">Ink</button>
+      <button class="btn-ghost preset" type="button" data-model="light" data-tip="Screen">Light</button>
     </div>
 
     <div class="group" id="shapeGroup">
@@ -139,7 +139,7 @@
       <button class="btn-ghost" id="clear">Clear</button>
       <button class="btn-primary" id="export">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M8 2.5v7.5M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"></path></svg>
-        Export SVG
+        Export
       </button>
     </div>
   </div>
@@ -147,8 +147,6 @@
   <div id="canvasWrap">
     <svg id="canvas" xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" role="img" aria-label="Empty sheet"></svg>
   </div>
-
-  <p class="note">Drag a shape to move it. Arrow keys nudge it. Delete removes it.</p>
 </div>
 
 <script src="script.js"></script>

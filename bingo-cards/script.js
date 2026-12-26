@@ -188,7 +188,7 @@ function renderCount() {
   const parts = [plural(n, "square")];
   if (list.repeated) parts.push(`${list.repeated} repeated, dropped`);
   if (list.blank) parts.push(`${plural(list.blank, "blank line")}`);
-  itemsNote.textContent = n === 0 ? "Nothing typed yet." : parts.join(" · ");
+  itemsNote.textContent = n === 0 ? "" : parts.join(" · ");
 
   // The encoding warning belongs here rather than at the download, where the
   // list can no longer be edited without going back. It counts lines rather

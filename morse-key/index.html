@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Morse Key — Felix' Workshop</title>
-<meta name="description" content="Tap morse code on the space bar and see it decoded.">
+<meta name="description" content="Key and decode Morse on the space bar.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -70,30 +70,30 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Tap morse code on the space bar and see it decoded.</p>
+  <p class="lede">Key and decode Morse on the space bar.</p>
 
   <div class="toolbar">
     <div class="group">
       <label for="wpm">Speed</label>
-      <input class="field" type="number" id="wpm" min="5" max="40" step="1" value="12" aria-label="Speed in words per minute" data-tip="Words per minute">
+      <input class="field" type="number" id="wpm" min="5" max="40" step="1" value="12" aria-label="Speed in words per minute">
       <span class="tag readout" id="unitOut">dit 100 ms</span>
     </div>
 
     <div class="group">
       <label for="spacing">Spacing</label>
-      <input class="field" type="number" id="spacing" min="3" max="40" step="1" value="5" aria-label="Gap speed in words per minute" data-tip="Gap speed in words per minute. Lower allows longer pauses">
+      <input class="field" type="number" id="spacing" min="3" max="40" step="1" value="5" aria-label="Gap speed in words per minute" data-tip="Gap WPM">
       <span class="tag readout" id="gapOut">letter 410 · word 1200 ms</span>
     </div>
 
     <div class="group">
       <label>Your speed</label>
       <span class="tag readout" id="fistOut">—</span>
-      <button class="btn-ghost preset" type="button" id="match" disabled data-tip="Set both dials to your speed">match</button>
+      <button class="btn-ghost preset" type="button" id="match" disabled>match</button>
     </div>
 
     <div class="group">
       <label for="pitch">Tone</label>
-      <input class="field" type="number" id="pitch" min="300" max="1200" step="20" value="600" aria-label="Pitch in hertz" data-tip="Pitch in hertz">
+      <input class="field" type="number" id="pitch" min="300" max="1200" step="20" value="600" aria-label="Pitch in hertz">
       <label class="checkbox"><input type="checkbox" id="sound" checked> Sound</label>
     </div>
 
@@ -109,18 +109,17 @@
        because a click has no duration and duration is the entire signal. -->
     <button class="key-slab" type="button" id="slab" aria-label="Morse key. Hold to send">
       <span class="key-cap">space</span>
-      <span class="key-say">tap for a dit, hold for a dah</span>
+      <span class="key-say">dit / dah</span>
     </button>
 
     <div class="deck-side">
       <div class="result-bar">
         <p class="section-label">Keying</p>
-        <code id="liveSay">nothing yet</code>
+        <code id="liveSay">—</code>
       </div>
       <code class="live-code" id="liveCode" aria-live="off"></code>
     </div>
   </div>
-  <p class="sheet-note">Backspace deletes the last letter.</p>
 
   <div class="result-bar">
     <p class="section-label">Paper tape</p>

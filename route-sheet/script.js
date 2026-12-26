@@ -159,8 +159,8 @@
     const off = opts.tiles === "off";
     ui.custodyNote.dataset.live = off ? "" : "on";
     ui.custodyText.innerHTML = off
-      ? "Nothing leaves this page. With a map, tiles come from <code>tile.openstreetmap.org</code>."
-      : "Map tiles come from <code>tile.openstreetmap.org</code>. Nothing is uploaded.";
+      ? "Local only. With a map, tiles load from <code>tile.openstreetmap.org</code>."
+      : "Map tiles from <code>tile.openstreetmap.org</code>. Nothing uploaded.";
   }
 
   /* --- fetching the map ---------------------------------------------------- */
@@ -172,7 +172,7 @@
 
     const total = wanted.reduce((n, p) => n + Route.tiles.tileCount(p.views.tile), 0);
     ui.mapBusy.hidden = false;
-    ui.mapBusy.textContent = `fetching ${total} map square${total === 1 ? "" : "s"}…`;
+    ui.mapBusy.textContent = `fetching ${total} tile${total === 1 ? "" : "s"}…`;
     ui.download.disabled = true;
 
     let done = 0;

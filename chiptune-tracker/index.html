@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chiptune Tracker — Felix' Workshop</title>
-<meta name="description" content="Write music for the NES sound chip and save it as WAV.">
+<meta name="description" content="NES sound chip tracker to WAV.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -70,7 +70,7 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Write music for the NES sound chip and save it as WAV.</p>
+  <p class="lede">NES sound chip tracker to WAV.</p>
 
   <div class="toolbar">
     <div class="group">
@@ -85,12 +85,12 @@
     </div>
 
     <div class="group">
-      <label class="checkbox" data-tip="Keep the playing row in view"><input type="checkbox" id="follow" checked> Follow</label>
-      <label class="checkbox" data-tip="Play notes as you type"><input type="checkbox" id="preview" checked> Preview</label>
+      <label class="checkbox"><input type="checkbox" id="follow" checked> Follow</label>
+      <label class="checkbox"><input type="checkbox" id="preview" checked> Preview</label>
     </div>
 
     <div class="group">
-      <label for="speed" data-tip="Frames per row">Speed</label>
+      <label for="speed" data-tip="Frames/row">Speed</label>
       <input class="field num narrow" type="number" id="speed" min="1" max="31" step="1" value="6">
       <code class="readout" id="bpm">— BPM</code>
     </div>
@@ -101,7 +101,7 @@
     </div>
 
     <div class="group">
-      <label for="step" data-tip="Rows to move after a note">Step</label>
+      <label for="step" data-tip="Rows/note">Step</label>
       <input class="field num narrow" type="number" id="step" min="0" max="16" step="1" value="1">
     </div>
   </div>
@@ -111,13 +111,13 @@
       <div class="result-bar">
         <p class="section-label">Order</p>
         <div class="group">
-          <button class="btn-ghost preset" type="button" id="orderAdd" data-tip="Add position">+</button>
-          <button class="btn-ghost preset" type="button" id="orderDel" data-tip="Remove position">−</button>
+          <button class="btn-ghost preset" type="button" id="orderAdd" aria-label="Add position">+</button>
+          <button class="btn-ghost preset" type="button" id="orderDel" aria-label="Remove position">−</button>
         </div>
       </div>
       <div class="order-list" id="orderList" role="listbox" aria-label="Order list"></div>
       <div class="group order-tools">
-        <label for="patAt" data-tip="Pattern at this position">Plays</label>
+        <label for="patAt">Plays</label>
         <input class="field num narrow" type="number" id="patAt" min="0" max="63" step="1" value="0">
       </div>
       <div class="group order-tools">
@@ -125,8 +125,8 @@
         <input class="field num narrow" type="number" id="rows" min="4" max="128" step="4" value="64">
       </div>
       <div class="group order-tools">
-        <button class="btn-ghost preset" type="button" id="patNew">New pattern</button>
-        <button class="btn-ghost preset" type="button" id="patClone" data-tip="Copy to a new pattern">Clone</button>
+        <button class="btn-ghost preset" type="button" id="patNew">New</button>
+        <button class="btn-ghost preset" type="button" id="patClone">Clone</button>
       </div>
     </section>
 
@@ -148,7 +148,7 @@
       </div>
 
       <p class="sheet-note" id="gridNote">
-        Click a cell and type. Notes are on <code>Z</code> to <code>M</code> and <code>Q</code> to <code>U</code>.
+        Notes: <code>Z–M</code> &amp; <code>Q–U</code>.
       </p>
     </section>
   </div>
@@ -173,7 +173,7 @@
             <input class="field" type="text" id="instName" maxlength="24" spellcheck="false">
           </div>
           <div class="group">
-            <label id="dutyLabel" data-tip="Pulse waveform, or noise mode">Duty</label>
+            <label id="dutyLabel" data-tip="Waveform / noise">Duty</label>
             <div class="group presets" role="group" aria-labelledby="dutyLabel" id="dutyPresets">
               <button class="btn-ghost preset" type="button" data-duty="0">12.5%</button>
               <button class="btn-ghost preset" type="button" data-duty="1">25%</button>
@@ -182,7 +182,7 @@
             </div>
           </div>
           <div class="group">
-            <button class="btn-ghost preset" type="button" id="instTry" data-tip="On the cursor's channel">Try it</button>
+            <button class="btn-ghost preset" type="button" id="instTry">Test</button>
           </div>
         </div>
 
@@ -190,7 +190,7 @@
       </div>
     </div>
 
-    <p class="sheet-note">Drag to draw a sequence. Click the strip below it to set the loop.</p>
+    <p class="sheet-note">Drag to draw &middot; click strip below for loop.</p>
   </section>
 
   <div class="toolbar make">
@@ -199,58 +199,58 @@
       <input class="field titlefield" type="text" id="title" maxlength="60" spellcheck="false">
     </div>
     <div class="group">
-      <label for="loops" data-tip="Times through the song">Passes</label>
+      <label for="loops">Passes</label>
       <input class="field num narrow" type="number" id="loops" min="1" max="16" step="1" value="2">
       <button class="btn-primary" type="button" id="export">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M8 2v8M4.5 7.5 8 11l3.5-3.5M2.5 13.5h11"></path></svg>
-        Download WAV
+        Export WAV
       </button>
     </div>
     <div class="group">
-      <button class="btn-ghost" type="button" id="save">Save song</button>
-      <label class="btn-ghost loadbtn" for="load">Load song<input type="file" id="load" accept=".json,application/json"></label>
-      <button class="btn-ghost" type="button" id="demo" data-tip="Replace the song with the demo">Demo</button>
-      <button class="btn-ghost" type="button" id="clear" data-tip="Empty every pattern">Clear</button>
+      <button class="btn-ghost" type="button" id="save">Save</button>
+      <label class="btn-ghost loadbtn" for="load">Load<input type="file" id="load" accept=".json,application/json"></label>
+      <button class="btn-ghost" type="button" id="demo">Demo</button>
+      <button class="btn-ghost" type="button" id="clear">Clear</button>
     </div>
   </div>
 
   <p class="hint" id="hint" hidden></p>
 
-  <p class="sheet-note">Nothing is uploaded.</p>
-
   <section class="notes">
-    <h2 class="section-label">Effects</h2>
-    <div class="sheet">
-      <div class="sheet-scroll">
-        <table>
-          <thead><tr><th style="width: 6rem">Column</th><th>What it does</th></tr></thead>
-          <tbody id="fxTable"></tbody>
-        </table>
+    <details class="innards">
+      <summary>Reference (effects &amp; keys)</summary>
+      <h2 class="section-label">Effects</h2>
+      <div class="sheet">
+        <div class="sheet-scroll">
+          <table>
+            <thead><tr><th style="width: 6rem">Column</th><th>Effect</th></tr></thead>
+            <tbody id="fxTable"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
 
-    <h2 class="section-label">Keys</h2>
-    <div class="sheet">
-      <div class="sheet-scroll">
-        <table>
-          <thead><tr><th style="width: 15rem">Key</th><th>Action</th></tr></thead>
-          <tbody>
-            <tr><td>Z S X D C V G B H N J M</td><td>Notes in the set octave, from C.</td></tr>
-            <tr><td>Q 2 W 3 E R 5 T 6 Y 7 U</td><td>One octave up. Also , L . ; / and I 9 O 0 P.</td></tr>
-            <tr><td>−</td><td>Note off.</td></tr>
-            <tr><td>0–9, A–F</td><td>Hex digits. In the effect column, an effect letter.</td></tr>
-            <tr><td>Space</td><td>Play or stop.</td></tr>
-            <tr><td>Enter</td><td>Play from the cursor row.</td></tr>
-            <tr><td>Arrows, Tab</td><td>Move the cursor. Tab jumps a channel.</td></tr>
-            <tr><td>Page Up / Page Down</td><td>Move 16 rows. Home and End jump to the ends.</td></tr>
-            <tr><td>Delete, Backspace</td><td>Clear under the cursor. Backspace moves up first.</td></tr>
-            <tr><td>[ and ]</td><td>Octave down or up.</td></tr>
-            <tr><td>Ctrl+Z, Ctrl+Shift+Z</td><td>Undo, redo.</td></tr>
-          </tbody>
-        </table>
+      <h2 class="section-label">Keys</h2>
+      <div class="sheet">
+        <div class="sheet-scroll">
+          <table>
+            <thead><tr><th style="width: 15rem">Key</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>Z S X D C V G B H N J M</td><td>Octave C.</td></tr>
+              <tr><td>Q 2 W 3 E R 5 T 6 Y 7 U</td><td>Octave +1 (also , L . ; / and I 9 O 0 P).</td></tr>
+              <tr><td>−</td><td>Note off.</td></tr>
+              <tr><td>0–9, A–F</td><td>Hex / effect.</td></tr>
+              <tr><td>Space</td><td>Play / stop.</td></tr>
+              <tr><td>Enter</td><td>Play from row.</td></tr>
+              <tr><td>Arrows, Tab</td><td>Move / channel.</td></tr>
+              <tr><td>Page Up / Down, Home / End</td><td>±16 rows / ends.</td></tr>
+              <tr><td>Delete, Backspace</td><td>Clear.</td></tr>
+              <tr><td>[ and ]</td><td>Octave ±1.</td></tr>
+              <tr><td>Ctrl+Z, Ctrl+Shift+Z</td><td>Undo / redo.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
-    <p class="sheet-note">Typing notes needs a physical keyboard.</p>
+    </details>
   </section>
 </div>
 

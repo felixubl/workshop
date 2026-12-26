@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Eclipse Planner — Felix' Workshop</title>
-<meta name="description" content="Plan where to watch a total solar eclipse.">
+<meta name="description" content="Scout spots for a total solar eclipse.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -65,13 +65,13 @@
           <span data-share-label>copy link</span>
         </button>
         <button class="share-btn pin-btn" type="button" data-pin="eclipse-recon" aria-label="Pin this tool"><span class="pin-head" aria-hidden="true"></span><span data-pin-label>pin</span></button>
-        <span class="tag tag--provisional" data-tip="Map labels are missing for now">under construction</span>
+        <span class="tag tag--provisional" data-tip="Map labels missing">wip</span>
       </div>
     </div>
     <div class="which-eclipse">
       <span class="we-label">Eclipse</span>
       <select id="eclipse-select" aria-label="Choose eclipse"></select>
-      <button id="ecl-add" class="btn-ghost" type="button" data-tip="Add an eclipse" aria-label="Add an eclipse">+</button>
+      <button id="ecl-add" class="btn-ghost" type="button" aria-label="Add an eclipse">+</button>
     </div>
   </header>
 </div>
@@ -83,7 +83,7 @@
   <div id="map-search" hidden></div>
 
   <div id="tap-hint" hidden>
-    <span>Tap the map to check a site.</span>
+    <span>Click map for site.</span>
     <button type="button" aria-label="Dismiss">✕</button>
   </div>
 
@@ -109,7 +109,7 @@
         <ul id="search-results" hidden></ul>
       </div>
       <button id="sweep-btn" class="btn-primary" type="button"
-        data-tip="Ranked by cloud forecast">Find the best spots</button>
+        data-tip="Ranked by cloud forecast">Best spots</button>
       <div id="sweep-progress" hidden><i></i><span>survey 0%</span></div>
       <ol id="sweep-list" hidden></ol>
     </div>
@@ -164,7 +164,7 @@
     </select>
     <button id="track" class="btn-ghost" type="button" aria-pressed="false"
       aria-label="Follow the umbra"
-      data-tip="Keep the umbra centred"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="8" cy="8" r="4.2"/><path d="M8 0.8v3M8 12.2v3M0.8 8h3M12.2 8h3"/></svg><span class="track-word">follow</span></button>
+      data-tip="Centre on umbra"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="8" cy="8" r="4.2"/><path d="M8 0.8v3M8 12.2v3M0.8 8h3M12.2 8h3"/></svg><span class="track-word">follow</span></button>
     <div id="scrub-wrap">
       <div id="scrub-band" aria-hidden="true"></div>
       <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Simulation time" data-plain>
@@ -186,9 +186,9 @@
       <span id="suit-mode"></span>
     </div>
     <button id="suit-grade" class="btn-ghost" type="button" hidden
-      data-tip="Scale colours to the whole path or to this view">graded on the path</button>
+      data-tip="Path vs view scale">Path scale</button>
     <button id="suit-dur" class="btn-ghost" type="button" aria-pressed="false"
-      data-tip="Include totality length in the score">duration counts</button>
+      data-tip="Weight by duration">+ duration</button>
     <div id="suit-prog" hidden><i></i></div>
   </div>
 
@@ -203,7 +203,7 @@
   <dialog id="add-dlg">
     <h3>Besselian elements</h3>
     <textarea id="add-text" rows="12" spellcheck="false"
-      placeholder="Paste the Polynomial Besselian Elements block from the eclipse's NASA page"></textarea>
+      placeholder="Paste NASA Besselian Elements…"></textarea>
     <p id="add-err" class="add-err"></p>
     <div class="add-row">
       <button id="add-cancel" class="btn-ghost" type="button">Cancel</button>

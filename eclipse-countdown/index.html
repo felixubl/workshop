@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Eclipse Countdown — Felix' Workshop</title>
-<meta name="description" content="Count down to the next solar eclipse at your location.">
+<meta name="description" content="Countdown to your next solar eclipse.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -70,7 +70,7 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Count down to the next solar eclipse at your location.</p>
+  <p class="lede">Countdown to your next solar eclipse.</p>
 
   <form class="toolbar" id="whereForm" autocomplete="off">
     <div class="group">
@@ -85,12 +85,12 @@
     <div class="group">
       <button class="btn-ghost" type="button" id="here">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"></path><path d="M8 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"></path></svg>
-        Use my location
+        Here
       </button>
     </div>
   </form>
 
-  <p class="sheet-note" id="placeNote">Place search uses Open-Meteo. The horizon check uses AWS terrain tiles.</p>
+  <p class="sheet-note" id="placeNote">Open-Meteo (places) &middot; AWS (terrain).</p>
 
   <p class="hint" id="hint" hidden></p>
 
@@ -123,7 +123,7 @@
         <figcaption class="disc-cap">
           <p class="disc-state" id="discState">—</p>
           <p class="disc-note" id="discNote"></p>
-          <button class="btn-ghost play" type="button" id="play" data-tip="Whole eclipse in 15 seconds">
+          <button class="btn-ghost play" type="button" id="play" data-tip="15 s preview">
             <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"></path></svg>
             <span id="playLabel">Preview</span>
           </button>
@@ -145,10 +145,10 @@
         <code class="meta" id="hzStatus"></code>
       </div>
       <div class="hz-body" id="hzBody">
-        <p class="sheet-note hz-ask" id="hzAsk">See if the skyline hides the Sun.</p>
+        <p class="sheet-note hz-ask" id="hzAsk"></p>
         <button class="btn-ghost" type="button" id="hzGo">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M1.5 12.5h13M2.5 12.5 6 6l2.5 3.5L11 4.5l3 8"></path></svg>
-          Check the horizon
+          Check horizon
         </button>
       </div>
     </section>

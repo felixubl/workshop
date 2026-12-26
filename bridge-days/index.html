@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bridge Days — Felix' Workshop</title>
-<meta name="description" content="Find long weekends, bridge days and vacation stretches for any year.">
+<meta name="description" content="Long weekends, bridge days and school holidays.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -64,7 +64,7 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Find long weekends, bridge days and vacation stretches for any year.</p>
+  <p class="lede">Long weekends, bridge days and school holidays.</p>
 
   <div class="toolbar">
     <div class="group">
@@ -87,19 +87,19 @@
 
     <div class="group">
       <label>Max leave</label>
-      <button class="btn-ghost preset" type="button" data-max-leave="0" data-tip="Long weekends only (0 leave days)">0</button>
-      <button class="btn-ghost preset" type="button" data-max-leave="1" data-tip="Single bridge days (Fenstertage)">1</button>
+      <button class="btn-ghost preset" type="button" data-max-leave="0" data-tip="Long weekends">0</button>
+      <button class="btn-ghost preset" type="button" data-max-leave="1" data-tip="Fenstertage">1</button>
       <button class="btn-ghost preset" type="button" data-max-leave="2">2</button>
-      <button class="btn-ghost preset" type="button" data-max-leave="4" data-tip="Up to a 9-day break using 4 leave days">4</button>
+      <button class="btn-ghost preset" type="button" data-max-leave="4">4</button>
       <button class="btn-ghost preset" type="button" data-max-leave="5">5</button>
     </div>
 
     <div class="group">
-      <label class="checkbox" id="stateHolidaysWrap" data-tip="Include Austrian Landesfeiertage (schools, state offices, some employers)">
+      <label class="checkbox" id="stateHolidaysWrap" data-tip="Landesfeiertage">
         <input type="checkbox" id="optStateHolidays">
         State holidays
       </label>
-      <label class="checkbox" data-tip="Treat 24 Dec and 31 Dec as non-working days">
+      <label class="checkbox">
         <input type="checkbox" id="optEves">
         24 &amp; 31 Dec free
       </label>
@@ -115,12 +115,11 @@
     <div class="stat-cell">
       <span class="stat-label">Long weekends</span>
       <strong class="stat-val" id="statLongWeekends">–</strong>
-      <span class="stat-sub">0 leave days</span>
     </div>
     <div class="stat-cell">
       <span class="stat-label">1-day bridges</span>
       <strong class="stat-val" id="statBridges">–</strong>
-      <span class="stat-sub">1 leave → 4+ off</span>
+      <span class="stat-sub">1 → 4+ days</span>
     </div>
     <div class="stat-cell stat-cell--plan">
       <span class="stat-label">Planned leave</span>
@@ -131,7 +130,7 @@
           <button class="btn-primary plan-export" type="button" id="exportIcsBtn" disabled>Export .ics</button>
         </div>
       </div>
-      <span class="stat-sub" id="statPlannedSub">Select cards below to build a leave plan</span>
+      <span class="stat-sub" id="statPlannedSub"></span>
     </div>
   </section>
 
@@ -144,8 +143,8 @@
       <div class="result-bar__controls">
         <div class="group">
           <button class="btn-ghost preset is-active" type="button" data-filter="all">All</button>
-          <button class="btn-ghost preset" type="button" data-filter="quick" data-tip="Long weekends and 1-day bridges">0–1 day</button>
-          <button class="btn-ghost preset" type="button" data-filter="stretch" data-tip="Longer breaks using 2 or more leave days">2+ days</button>
+          <button class="btn-ghost preset" type="button" data-filter="quick">0–1 day</button>
+          <button class="btn-ghost preset" type="button" data-filter="stretch">2+ days</button>
         </div>
         <div class="group">
           <button class="btn-ghost preset is-active" type="button" data-sort="date">By date</button>
@@ -217,7 +216,7 @@
       </div>
 
       <div class="sheet-wrap" id="schoolMissingNote" hidden>
-        <p class="note">School holiday dates are currently included for Austria across all nine Bundesländer. Public holidays and bridge stretches still work for Germany and Switzerland.</p>
+        <p class="note">School holidays: Austria only.</p>
       </div>
     </div>
   </section>

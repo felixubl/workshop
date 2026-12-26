@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PDF Toolkit — Felix' Workshop</title>
-<meta name="description" content="Merge, split, reorder, rotate and redact PDF pages.">
+<meta name="description" content="Merge, split, rotate and redact PDFs.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -72,11 +72,11 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Merge, split, reorder, rotate and redact PDF pages.</p>
+  <p class="lede">Merge, split, rotate and redact PDFs.</p>
 
   <div class="dropzone" id="drop">
-    <p><strong>Drop PDFs here</strong>, or <button class="btn-ghost" type="button" id="pick">choose files</button></p>
-    <p class="sheet-note">Nothing is uploaded.</p>
+    <p><strong>Drop PDFs</strong> or <button class="btn-ghost" type="button" id="pick">choose files</button></p>
+    <p class="sheet-note">Local only.</p>
     <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
   </div>
 
@@ -85,7 +85,7 @@
   <div id="workspace" hidden>
     <div class="toolbar">
       <div class="group">
-        <label for="range">Select pages</label>
+        <label for="range">Pages</label>
         <input class="field" type="text" id="range" placeholder="1-3, 8, 12-" size="14">
       </div>
       <div class="group">
@@ -98,7 +98,7 @@
         </div>
       </div>
       <div class="group">
-        <label>Turn selected</label>
+        <label>Rotate</label>
         <div class="btn-row">
           <button class="btn-ghost" type="button" id="rotL">&#8630; Left</button>
           <button class="btn-ghost" type="button" id="rotR">&#8631; Right</button>
@@ -121,10 +121,10 @@
         </div>
       </div>
       <div class="group">
-        <label>Step back</label>
+        <label>&nbsp;</label>
         <div class="btn-row">
           <button class="btn-ghost" type="button" id="undo" data-tip="⌘Z" disabled>Undo</button>
-          <button class="btn-ghost" type="button" id="reset">Start over</button>
+          <button class="btn-ghost" type="button" id="reset">Reset</button>
         </div>
       </div>
     </div>
@@ -132,7 +132,7 @@
     <div class="result-bar">
       <span class="section-label">Pages</span>
       <div class="result-right">
-        <button class="btn-ghost" type="button" id="view" data-tip="Black out and highlight here" disabled>View full size</button>
+        <button class="btn-ghost" type="button" id="view" data-tip="Highlight &amp; redact" disabled>Open page</button>
         <span class="tag" id="tally">nothing loaded</span>
       </div>
     </div>
@@ -157,7 +157,7 @@
           <div class="btn-row" id="metaFileRow"></div>
         </div>
         <div class="group">
-          <label>Every field</label>
+          <label>&nbsp;</label>
           <div class="btn-row">
             <button class="btn-ghost" type="button" id="metaCutAll">Remove all</button>
             <button class="btn-ghost" type="button" id="metaKeepAll">Keep all</button>
@@ -185,8 +185,8 @@
       </div>
 
       <p class="legend">
-        <span class="tag is-marked mk--citron">identifying</span> names a person or machine.
-        <span class="tag">telling</span> narrows it down. Rows without a switch are never saved.
+        <span class="tag is-marked mk--citron">identifying</span> person or machine &middot;
+        <span class="tag">telling</span> narrows it down &middot; unswitched rows aren&#8217;t saved.
       </p>
       <p class="sheet-note" id="metaNote"></p>
     </section>
@@ -200,7 +200,7 @@
         <label>&nbsp;</label>
         <div class="btn-row">
           <button class="btn-primary" type="button" id="save">Save PDF</button>
-          <button class="btn-ghost" type="button" id="saveSel">Save selection</button>
+          <button class="btn-ghost" type="button" id="saveSel">Selected</button>
         </div>
       </div>
       <div class="group">
@@ -210,7 +210,7 @@
       <div class="group">
         <label>&nbsp;</label>
         <div class="btn-row">
-          <button class="btn-ghost" type="button" id="split">Split into files</button>
+          <button class="btn-ghost" type="button" id="split">Split</button>
         </div>
       </div>
     </div>
@@ -235,9 +235,9 @@
       <span class="viewer-src" id="viewerSrc"></span>
       <span class="viewer-marked" id="viewerMarked"></span>
       <div class="btn-row">
-        <button class="btn-ghost" type="button" id="viewerPrev" aria-label="Previous page" data-tip="← key">&#8592;</button>
-        <button class="btn-ghost" type="button" id="viewerNext" aria-label="Next page" data-tip="→ key">&#8594;</button>
-        <button class="btn-ghost" type="button" id="viewerClose" data-viewer-close data-tip="Esc key">Close</button>
+        <button class="btn-ghost" type="button" id="viewerPrev" aria-label="Previous page" data-tip="←">&#8592;</button>
+        <button class="btn-ghost" type="button" id="viewerNext" aria-label="Next page" data-tip="→">&#8594;</button>
+        <button class="btn-ghost" type="button" id="viewerClose" data-viewer-close data-tip="Esc">Close</button>
       </div>
     </div>
 
@@ -249,23 +249,23 @@
     <div class="modal__bar viewer-pens">
       <span class="pen-label">Pen</span>
       <div class="btn-row">
-        <button class="btn-ghost pen is-on" type="button" id="penOff" aria-pressed="true" data-tip="V key">Off</button>
-        <button class="btn-ghost pen" type="button" id="penBlack" aria-pressed="false" data-tip="Deletes the text under it (B key)">Blackout</button>
+        <button class="btn-ghost pen is-on" type="button" id="penOff" aria-pressed="true" data-tip="V">Off</button>
+        <button class="btn-ghost pen" type="button" id="penBlack" aria-pressed="false" data-tip="Deletes text under mark (B)">Blackout</button>
       </div>
       <div class="swatches" id="penTones" role="group" aria-label="Highlighters"></div>
       <span class="pen-note" id="penNote"></span>
-      <button class="btn-ghost" type="button" id="markClear" data-tip="Remove this page’s marks">Clear page</button>
+      <button class="btn-ghost" type="button" id="markClear">Clear page</button>
     </div>
 
     <!-- Everything here acts on the page being shown, never on the selection:
          on a surface showing one page, that is the only reading that holds. -->
     <div class="modal__bar viewer-tools">
-      <button class="btn-ghost" type="button" id="viewerRotL" data-tip="[ key">&#8634; Turn left</button>
-      <button class="btn-ghost" type="button" id="viewerRotR" data-tip="] key">&#8635; Turn right</button>
+      <button class="btn-ghost" type="button" id="viewerRotL" data-tip="[">&#8634; Turn left</button>
+      <button class="btn-ghost" type="button" id="viewerRotR" data-tip="]">&#8635; Turn right</button>
       <button class="btn-ghost" type="button" id="viewerEarlier" data-tip="Shift ←">Earlier</button>
       <button class="btn-ghost" type="button" id="viewerLater" data-tip="Shift →">Later</button>
-      <button class="btn-ghost" type="button" id="viewerDel" data-tip="Delete key">Delete</button>
-      <button class="btn-ghost viewer-mark" type="button" id="viewerSel" aria-pressed="false" data-tip="Space key">Select</button>
+      <button class="btn-ghost" type="button" id="viewerDel" data-tip="Del">Delete</button>
+      <button class="btn-ghost viewer-mark" type="button" id="viewerSel" aria-pressed="false" data-tip="Space">Select</button>
     </div>
   </div>
 </div>

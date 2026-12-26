@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Room Planner — Felix' Workshop</title>
-<meta name="description" content="Draw a floor plan and place furniture to scale.">
+<meta name="description" content="Floor plans and furniture to scale.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -70,39 +70,39 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Draw a floor plan and place furniture to scale.</p>
+  <p class="lede">Floor plans and furniture to scale.</p>
 
   <div class="toolbar">
     <div class="group" id="tools">
       <label>Tool</label>
-      <button class="btn-ghost preset is-active" type="button" data-use="select" data-tip="Key V">Select</button>
-      <button class="btn-ghost preset" type="button" data-use="room" data-tip="Key R">Room</button>
-      <button class="btn-ghost preset" type="button" data-use="door" data-tip="Key D">Door</button>
-      <button class="btn-ghost preset" type="button" data-use="window" data-tip="Key W">Window</button>
-      <button class="btn-ghost preset" type="button" data-use="measure" data-tip="Key M">Measure</button>
+      <button class="btn-ghost preset is-active" type="button" data-use="select" data-tip="V">Select</button>
+      <button class="btn-ghost preset" type="button" data-use="room" data-tip="R">Room</button>
+      <button class="btn-ghost preset" type="button" data-use="door" data-tip="D">Door</button>
+      <button class="btn-ghost preset" type="button" data-use="window" data-tip="W">Window</button>
+      <button class="btn-ghost preset" type="button" data-use="measure" data-tip="M">Measure</button>
     </div>
 
     <div class="group">
       <label for="snap">Snap</label>
-      <input class="field" type="number" id="snap" min="0" max="100" step="1" value="5" aria-label="Grid step in centimetres" data-tip="Grid step in cm, 0 for none. Hold Alt to skip it.">
+      <input class="field" type="number" id="snap" min="0" max="100" step="1" value="5" aria-label="Grid step in centimetres" data-tip="cm (0 = off, Alt skips)">
     </div>
 
     <div class="group">
       <label>View</label>
-      <button class="btn-ghost icon-only" type="button" id="zoomOut" aria-label="Zoom out" data-tip="Zoom out">
+      <button class="btn-ghost icon-only" type="button" id="zoomOut" aria-label="Zoom out">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M3.5 8h9"></path></svg>
       </button>
-      <button class="btn-ghost icon-only" type="button" id="zoomIn" aria-label="Zoom in" data-tip="Zoom in">
+      <button class="btn-ghost icon-only" type="button" id="zoomIn" aria-label="Zoom in">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9"></path></svg>
       </button>
       <button class="btn-ghost preset" type="button" id="fit">Fit</button>
     </div>
 
     <div class="group">
-      <button class="btn-ghost icon-only" type="button" id="undo" aria-label="Undo" data-tip="Undo">
+      <button class="btn-ghost icon-only" type="button" id="undo" aria-label="Undo">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3M2.5 6.5h7a4 4 0 0 1 0 8h-2"></path></svg>
       </button>
-      <button class="btn-ghost icon-only" type="button" id="redo" aria-label="Redo" data-tip="Redo">
+      <button class="btn-ghost icon-only" type="button" id="redo" aria-label="Redo">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M10.5 3.5l3 3-3 3M13.5 6.5h-7a4 4 0 0 0 0 8h2"></path></svg>
       </button>
     </div>
@@ -116,11 +116,11 @@
 
     <div class="group">
       <label>Export</label>
-      <button class="btn-primary" type="button" id="exportPng" data-tip="A picture to send or print">
+      <button class="btn-primary" type="button" id="exportPng">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M8 2.5v7.5M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"></path></svg>
         PNG
       </button>
-      <button class="btn-ghost" type="button" id="exportSvg" data-tip="A drawing to edit, 1 px to the cm">SVG</button>
+      <button class="btn-ghost" type="button" id="exportSvg" data-tip="1 px = 1 cm">SVG</button>
     </div>
   </div>
 
@@ -140,7 +140,6 @@
           <p class="section-label">Rooms</p>
           <div class="room-list" id="roomList"></div>
           <p class="total" id="total"></p>
-          <p class="aside-note">Your plan is kept in this browser. Save writes it to a file.</p>
         </section>
 
         <section id="roomPanel" hidden>
@@ -166,7 +165,7 @@
             </span>
           </div>
           <label class="row"><span>Width, cm</span><input class="field" type="number" id="openingWidth" min="10" step="1"></label>
-          <label class="row"><span>From corner, cm</span><input class="field" type="number" id="openingAt" min="0" step="1" data-tip="From the wall's first corner"></label>
+          <label class="row"><span>From corner, cm</span><input class="field" type="number" id="openingAt" min="0" step="1" data-tip="From first corner"></label>
           <div class="row" id="swingRow">
             <span>Opens</span>
             <span class="pair">
@@ -175,7 +174,7 @@
             </span>
           </div>
           <div class="actions">
-            <button class="btn-ghost" type="button" id="hinge" data-tip="Hinge on the other side">Mirror</button>
+            <button class="btn-ghost" type="button" id="hinge" data-tip="Flip hinge">Mirror</button>
             <button class="btn-ghost" type="button" id="openingDelete">Delete</button>
           </div>
         </section>
@@ -188,10 +187,10 @@
           <label class="row"><span>Turn, °</span><input class="field" type="number" id="itemTurn" step="15"></label>
           <p class="note item-note" id="itemNote" hidden></p>
           <div class="actions">
-            <button class="btn-ghost" type="button" id="itemRotate" data-tip="Key T">Turn 90°</button>
+            <button class="btn-ghost" type="button" id="itemRotate" data-tip="T">Turn 90°</button>
             <button class="btn-ghost" type="button" id="itemDuplicate">Duplicate</button>
-            <button class="btn-ghost" type="button" id="itemFront" data-tip="Draw it over the others">To front</button>
-            <button class="btn-ghost" type="button" id="itemBack" data-tip="Draw it under the others">To back</button>
+            <button class="btn-ghost" type="button" id="itemFront">To front</button>
+            <button class="btn-ghost" type="button" id="itemBack">To back</button>
             <button class="btn-ghost" type="button" id="itemDelete">Delete</button>
           </div>
         </section>
@@ -199,7 +198,7 @@
         <section id="groupPanel" hidden>
           <p class="section-label" id="groupTitle">Pieces</p>
           <div class="actions">
-            <button class="btn-ghost" type="button" id="groupRotate" data-tip="Key T">Turn 90°</button>
+            <button class="btn-ghost" type="button" id="groupRotate" data-tip="T">Turn 90°</button>
             <button class="btn-ghost" type="button" id="groupDuplicate">Duplicate</button>
             <button class="btn-ghost" type="button" id="groupDelete">Delete</button>
           </div>
@@ -211,9 +210,8 @@
           <p class="section-label" id="libraryLabel">Catalogue</p>
           <input class="field" type="text" id="find" placeholder="Find" autocomplete="off" aria-label="Find furniture">
         </div>
-        <p class="aside-note">Click a piece to add it, or drag it onto the plan.</p>
         <div id="shelves"></div>
-        <p class="aside-note" id="libraryEmpty" hidden>Nothing by that name. Box and Round take any size.</p>
+        <p class="aside-note" id="libraryEmpty" hidden>No match. Try Box or Round.</p>
       </section>
     </div>
   </div>

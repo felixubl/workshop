@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pixel Art Editor — Felix' Workshop</title>
-<meta name="description" content="Draw pixel art and save it as SVG.">
+<meta name="description" content="Grid pixel art exported as SVG.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -74,15 +74,15 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Draw pixel art and save it as SVG.</p>
+  <p class="lede">Grid pixel art exported as SVG.</p>
 
   <div class="toolbar">
     <div class="group">
-      <label for="width">Canvas (px)</label>
+      <label for="width">Size</label>
       <input class="field" type="number" id="width" min="1" max="4000" value="32" aria-label="Canvas width in pixels">
       <span class="dim-sep" aria-hidden="true">&times;</span>
       <input class="field" type="number" id="height" min="1" max="4000" value="32" aria-label="Canvas height in pixels">
-      <button class="btn-ghost" id="resize">Set canvas</button>
+      <button class="btn-ghost" id="resize">Set</button>
     </div>
     <div class="group" id="presets">
       <label>Sizes</label>
@@ -91,8 +91,8 @@
       <button class="btn-ghost preset" type="button" data-w="32" data-h="32">32&times;32</button>
       <button class="btn-ghost preset" type="button" data-w="64" data-h="64">64&times;64</button>
       <button class="btn-ghost preset" type="button" data-w="128" data-h="128">128&times;128</button>
-      <button class="btn-ghost preset" type="button" data-w="160" data-h="144" data-tip="Game Boy screen">160&times;144</button>
-      <button class="btn-ghost preset" type="button" data-w="256" data-h="240" data-tip="NES screen">256&times;240</button>
+      <button class="btn-ghost preset" type="button" data-w="160" data-h="144" data-tip="Game Boy">160&times;144</button>
+      <button class="btn-ghost preset" type="button" data-w="256" data-h="240" data-tip="NES">256&times;240</button>
     </div>
     <div class="group">
       <label for="color">Colour</label>
@@ -116,7 +116,7 @@
       <button class="btn-ghost" id="clear">Clear</button>
       <button class="btn-primary" id="export">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M8 2.5v7.5M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"></path></svg>
-        Export SVG
+        Export
       </button>
     </div>
   </div>

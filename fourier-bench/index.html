@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sound Spectrum — Felix' Workshop</title>
-<meta name="description" content="Split a sound into sine waves and rebuild it.">
+<meta name="description" content="Spectrogram, partials and sine resynthesis.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -70,7 +70,7 @@
 
   <div class="spine"></div>
 
-  <p class="lede">Split a sound into sine waves and rebuild it.</p>
+  <p class="lede">Spectrogram, partials and sine resynthesis.</p>
 
   <div class="toolbar">
     <div class="group">
@@ -80,15 +80,15 @@
       </button>
       <label for="hear" class="sr-only">What to play</label>
       <select id="hear">
-        <option value="source">the sound</option>
-        <option value="sines">sines only</option>
-        <option value="residual">residual only</option>
-        <option value="additive">rebuilt from the table</option>
+        <option value="source">original</option>
+        <option value="sines">sines</option>
+        <option value="residual">residual</option>
+        <option value="additive">additive</option>
       </select>
     </div>
 
     <div class="group">
-      <label for="win" data-tip="Shape applied to each frame">Window</label>
+      <label for="win">Window</label>
       <select id="win">
         <option value="hann">Hann</option>
         <option value="hamming">Hamming</option>
@@ -96,7 +96,7 @@
         <option value="blackman-harris" selected>Blackman–Harris</option>
         <option value="rectangular">Rectangular</option>
       </select>
-      <label for="size" data-tip="Samples per frame">Frame</label>
+      <label for="size">Frame</label>
       <select id="size">
         <option value="256">256</option>
         <option value="512">512</option>
@@ -106,13 +106,13 @@
         <option value="8192">8192</option>
         <option value="16384">16384</option>
       </select>
-      <label for="overlap" data-tip="Step between frames">Hop</label>
+      <label for="overlap">Hop</label>
       <select id="overlap">
         <option value="2">½ frame</option>
         <option value="4" selected>¼ frame</option>
         <option value="8">⅛ frame</option>
       </select>
-      <label for="padx" data-tip="Zero padding">Pad</label>
+      <label for="padx">Pad</label>
       <select id="padx">
         <option value="1" selected>none</option>
         <option value="2">×2</option>
@@ -121,14 +121,14 @@
     </div>
 
     <div class="group">
-      <label for="floor" data-tip="Quietest peak that counts">Floor</label>
+      <label for="floor">Floor</label>
       <select id="floor">
         <option value="-40">−40 dB</option>
         <option value="-60" selected>−60 dB</option>
         <option value="-80">−80 dB</option>
         <option value="-100">−100 dB</option>
       </select>
-      <label class="checkbox" data-tip="Frequency axis in octaves"><input type="checkbox" id="logf" checked> Log</label>
+      <label class="checkbox"><input type="checkbox" id="logf" checked> Log</label>
     </div>
   </div>
 
@@ -137,14 +137,13 @@
   <section id="intro">
     <label class="dropzone" id="drop">
       <input type="file" id="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aac,.opus">
-      <p><strong>Drop a sound here</strong>, or press to choose a file</p>
-      <p class="sheet-note">WAV, MP3, FLAC, OGG or M4A. Nothing is uploaded.</p>
+      <p><strong>Drop audio</strong> or choose file</p>
+      <p class="sheet-note">WAV &middot; MP3 &middot; FLAC &middot; OGG &middot; M4A &middot; Local only.</p>
     </label>
 
     <div class="starts">
       <div class="start">
-        <p class="section-label">Or record</p>
-        <p class="start-say">Sing, whistle or play into the microphone.</p>
+        <p class="section-label">Record</p>
         <button class="btn-ghost" type="button" id="rec">
           <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="5"></circle></svg>
           <span id="recLabel">Record</span>
@@ -152,7 +151,7 @@
       </div>
 
       <div class="start">
-        <p class="section-label">Or generate a signal</p>
+        <p class="section-label">Generate</p>
         <p class="start-say" id="sigSays"></p>
         <div class="start-row">
           <label for="sig" class="sr-only">Signal</label>
@@ -175,7 +174,7 @@
     <figure class="fig">
       <canvas id="gram" height="420"></canvas>
       <figcaption class="fig-cap">
-        <span id="gramCap">Press to pick a moment.</span>
+        <span id="gramCap">Click to slice.</span>
       </figcaption>
     </figure>
 
@@ -231,7 +230,7 @@
     </div>
     <p class="sheet-note" id="partNote"></p>
 
-    <h2 class="section-label sec">Put back together</h2>
+    <h2 class="section-label sec">Resynthesis</h2>
 
     <div class="sheet">
       <div class="sheet-scroll">

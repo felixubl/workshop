@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Expression Problem — Felix' Workshop</title>
-<meta name="description" content="Compare how objects and functions organise the same code.">
+<meta name="description" content="Objects vs functions on the same code.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
 <script src="../assets/preprint/js/mode.js"></script>
 <link rel="stylesheet" href="../assets/preprint/styles.css">
@@ -70,21 +70,18 @@
 
   <div class="spine"></div>
 
-  <p class="lede">
-    Compare how objects and functions organise the same code.
-    Each cell is a Python expression over its row's fields.
-  </p>
+  <p class="lede">Objects vs functions on the same code.</p>
 
   <div class="toolbar">
     <div class="group">
       <label>Group</label>
-      <button class="btn-ghost preset is-active" type="button" data-group="type" data-tip="A class per case">By case</button>
-      <button class="btn-ghost preset" type="button" data-group="operation" data-tip="A function per operation">By operation</button>
+      <button class="btn-ghost preset is-active" type="button" data-group="type">By case</button>
+      <button class="btn-ghost preset" type="button" data-group="operation">By operation</button>
     </div>
     <div class="group">
       <label>Add</label>
-      <button class="btn-ghost" type="button" id="addVariant" data-tip="New row">A case</button>
-      <button class="btn-ghost" type="button" id="addOperation" data-tip="New column">An operation</button>
+      <button class="btn-ghost" type="button" id="addVariant">Case</button>
+      <button class="btn-ghost" type="button" id="addOperation">Operation</button>
     </div>
     <div class="group">
       <button class="btn-ghost" type="button" id="reset">Reset</button>
@@ -98,7 +95,7 @@
   <p class="note" id="boardNote"></p>
 
   <div class="result-bar">
-    <p class="section-label">Cost of a change</p>
+    <p class="section-label">Change cost</p>
     <code id="costMeta"></code>
   </div>
   <div class="sheet cost-sheet">
@@ -114,7 +111,7 @@
   <pre class="listing" id="listing" tabindex="0"></pre>
 
   <div class="result-bar">
-    <p class="section-label">Step through a call</p>
+    <p class="section-label">Trace</p>
     <code id="traceMeta"></code>
   </div>
 
@@ -128,7 +125,7 @@
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
       </button>
       <button class="btn-ghost" type="button" id="tracePlay">Play</button>
-      <span class="trace-aim">Click a cell to step through it.</span>
+      <span class="trace-aim">Click a cell to trace.</span>
     </div>
 
     <div class="trace-roads">
