@@ -65,100 +65,62 @@
       <div class="pinned-strip__rail" id="pegRail"></div>
     </section>
 
-    <div class="cabinet">
+    <div class="bench-bar">
+      <div class="search-box">
+        <svg class="search-box__icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.5"></circle>
+          <path d="M10.5 10.5L14 14"></path>
+        </svg>
+        <input class="search-box__input" id="searchInput" type="search" placeholder="Filter…" autocomplete="off" spellcheck="false" aria-label="Filter tools">
+        <button class="search-box__clear" id="searchClear" type="button" aria-label="Clear filter" hidden>×</button>
+        <kbd class="kbd" id="searchKbd">/</kbd>
+      </div>
 
-      <!-- Left sidebar: quick launcher + sleek drawer tabs -->
-      <aside class="sidebar" aria-label="Tool categories">
-        <button class="launcher-trigger" type="button" id="launcherOpen" aria-haspopup="dialog" aria-controls="launcherModal">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.5"></circle>
-            <path d="M10.5 10.5L14 14"></path>
-          </svg>
-          <span class="launcher-trigger__text">Search…</span>
-          <kbd class="kbd" id="launcherKbd">⌘K</kbd>
+      <div class="tier-tabs" role="tablist" aria-label="Filter by usefulness">
+        <button class="tier-btn tier-btn--all" type="button" role="tab" aria-selected="true" data-tier-tab="all">
+          <span class="tier-btn__title">All</span>
+          <span class="tier-btn__count">23</span>
         </button>
 
-        <div class="drawers" role="tablist" aria-label="Workshop drawers">
-          <button class="drawer-btn drawer-btn--media" type="button" role="tab" aria-selected="true" data-drawer-tab="media">
-            <span class="drawer-btn__dot" aria-hidden="true"></span>
-            <span class="drawer-btn__title">Media</span>
-            <span class="drawer-btn__count">10</span>
-          </button>
+        <button class="tier-btn tier-btn--useful" type="button" role="tab" aria-selected="false" data-tier-tab="useful">
+          <span class="tier-btn__dot" aria-hidden="true"></span>
+          <span class="tier-btn__title">Useful</span>
+          <span class="tier-btn__count">8</span>
+        </button>
 
-          <button class="drawer-btn drawer-btn--documents" type="button" role="tab" aria-selected="false" data-drawer-tab="documents">
-            <span class="drawer-btn__dot" aria-hidden="true"></span>
-            <span class="drawer-btn__title">Documents</span>
-            <span class="drawer-btn__count">3</span>
-          </button>
+        <button class="tier-btn tier-btn--niche" type="button" role="tab" aria-selected="false" data-tier-tab="niche">
+          <span class="tier-btn__dot" aria-hidden="true"></span>
+          <span class="tier-btn__title">Niche</span>
+          <span class="tier-btn__count">7</span>
+        </button>
 
-          <button class="drawer-btn drawer-btn--maths" type="button" role="tab" aria-selected="false" data-drawer-tab="maths">
-            <span class="drawer-btn__dot" aria-hidden="true"></span>
-            <span class="drawer-btn__title">Maths &amp; Code</span>
-            <span class="drawer-btn__count">6</span>
-          </button>
-
-          <button class="drawer-btn drawer-btn--sky" type="button" role="tab" aria-selected="false" data-drawer-tab="sky">
-            <span class="drawer-btn__dot" aria-hidden="true"></span>
-            <span class="drawer-btn__title">Sky &amp; Network</span>
-            <span class="drawer-btn__count">4</span>
-          </button>
-
-          <div class="drawer-divider" aria-hidden="true"></div>
-
-          <button class="drawer-btn drawer-btn--all" type="button" role="tab" aria-selected="false" data-drawer-tab="all">
-            <span class="drawer-btn__dot" aria-hidden="true"></span>
-            <span class="drawer-btn__title">All tools</span>
-            <span class="drawer-btn__count">23</span>
-          </button>
-        </div>
-      </aside>
-
-      <!-- Right stage: active drawer contents -->
-      <section class="tray" id="drawerTray" role="tabpanel" aria-live="polite">
-        <noscript>
-          <p>JavaScript is needed to open the interactive tool drawers.</p>
-        </noscript>
-      </section>
-
+        <button class="tier-btn tier-btn--curiosities" type="button" role="tab" aria-selected="false" data-tier-tab="curiosities">
+          <span class="tier-btn__dot" aria-hidden="true"></span>
+          <span class="tier-btn__title">Curiosities</span>
+          <span class="tier-btn__count">8</span>
+        </button>
+      </div>
     </div>
 
-    <!-- Planned roadmap kept in the file and out of the view.
-         Media: Image Toolkit, SVG Toolkit, Font Tools, Color & Design Tools,
-                Audio Toolkit, Video Toolkit
-         Documents: QR Code & Barcodes, Text & Document Utilities, Email Tools
-         Maths & Code: CSV & Spreadsheet Toolkit, Developer Tools, Archive & File Tools,
-                       Calendar & Date Tools, State Bench, The Same Box
-         Sky & Network: Geospatial Tools
-         General: Odds & Ends
-    -->
+    <section class="shelves" id="toolShelves" aria-live="polite">
+      <noscript>
+        <p>JavaScript is needed to display the interactive tool index.</p>
+      </noscript>
+    </section>
+
+    <!-- Planned: Image Toolkit, SVG Toolkit, Font Tools, Color & Design Tools,
+         Audio Toolkit, Video Toolkit, QR Code & Barcodes, Text & Document Utilities,
+         Email Tools, CSV & Spreadsheet Toolkit, Developer Tools, Archive & File Tools,
+         Geospatial Tools, Odds & Ends -->
   </main>
 
   <footer class="shop-foot">
     <div class="shop-foot__inner">
       <span>© 2026 Felix Ubl</span>
-      <span>local: runs on your device · fetch: reads public data</span>
+      <span>local: on device · fetch: reads public data</span>
     </div>
   </footer>
 
-</div>
-
-<!-- Quick-Launcher modal (Cmd+K or /) -->
-<div class="palette-backdrop" id="launcherModal" role="dialog" aria-modal="true" aria-label="Search workshop tools" hidden>
-  <div class="palette-dialog">
-    <div class="palette-input-row">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-        <circle cx="7" cy="7" r="4.5"></circle>
-        <path d="M10.5 10.5L14 14"></path>
-      </svg>
-      <input class="palette-input" id="launcherInput" type="text" placeholder="Search tools, formats, or topics…" autocomplete="off" spellcheck="false" aria-label="Search workshop tools">
-      <kbd class="kbd">ESC</kbd>
-    </div>
-    <div class="palette-results" id="launcherResults" role="listbox" aria-label="Matching tools"></div>
-    <div class="palette-foot">
-      <span>↑↓ navigate · ↵ open · esc close</span>
-      <span id="launcherSummary">23 tools</span>
-    </div>
-  </div>
 </div>
 
 <script src="assets/lamp.js"></script>

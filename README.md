@@ -16,17 +16,16 @@ claim, every card on the index carries a custody rating on a five-rung scale:
 | `store` | Something of yours is kept on a server. The tool says whose. |
 | `account` | Kept, and tied to a login. |
 
-The rating is drawn in ink rather than in a plate colour, because the plates
-are the index's category vocabulary and a second colour code on the same card
-would make both harder to read. It appears as five squares filled from the
-left plus one word. The key at the foot of the index defines the rungs in use;
-a card carries the rating and nothing more.
+The rating is drawn in neutral ink rather than in a shelf accent colour, so it
+never competes with the usefulness shelves. Today every tool is either `local`
+or `fetch`, shown in monospace in the tile footer and explained in the page
+footer; a tile carries the rating and nothing more.
 
 No tool is above `fetch` today: eighteen never open a socket, five read public
 data and keep nothing. `store` and `account` are defined ahead of the tools
 that will need them.
 
-Each of the four on `fetch` names the hosts it contacts on its own page,
+Each of the five on `fetch` names the hosts it contacts on its own page,
 before anything is sent. In two of them the traffic is the subject of the tool
 rather than an aside — see Network Inspector and Eclipse Planner below. In Route
 Sheet the socket is a setting rather than a fact about the tool, so the page
@@ -34,17 +33,56 @@ restates its own rung live as that setting changes.
 
 ## Tools
 
-The index groups tools by domain rather than by build state, and prints only
-the tools that exist. The planned tools listed below are the roadmap; on the
-index each is kept as a comment in the section that will hold it.
+The index lists all built tools on a single open workbench grouped into three
+usefulness shelves (`Useful`, `Niche`, `Curiosities`) in ranked order `01`–`23`.
+Each tool page keeps its lede, meta description and card summary to one short
+line.
 
-### Media
+### Useful
 
-Raster and vector images, type, colour, audio and video.
+Day-to-day utilities for documents, photos, planning, maps, inspection and sky checks.
 
-- [Pixel Art Editor](draw-svg/) — draw pixel art on a grid-snapped canvas,
-  starting from a standard sprite size or a custom one, and export the result
-  as an SVG file.
+- [PDF Toolkit](pdf-toolkit/) — merge, split, extract, reorder, delete and
+  rotate PDF pages, with a preview of every page that can be dragged. The PDF
+  engine is written from scratch: no library parses, renders or writes
+  anything.
+
+  Two pens mark up a page. A **highlighter** in six pastels is written as
+  `/BM /Multiply`, which is what a real highlighter does — the pen is a filter,
+  not a coat of paint, so the ink under it stays black and only the paper takes
+  the colour. A **blackout** is the opposite claim: opaque ink, *and the page's
+  own instructions rewritten with everything under it removed* — the glyphs,
+  any image lying wholly inside it, any drawing that does.
+
+  That second half is the whole point, and it is the part no screenshot can
+  show: a black rectangle painted over a name hides it from a reader and from
+  nobody else, because the characters are still in the file and the first text
+  extractor to come along hands them back. The rewrite is a second pass over
+  the content stream keeping the state the renderer keeps, since nothing in a
+  content stream says where a glyph lands — that follows from everything before
+  it. Runs of operators it does not change are copied through byte for byte, so
+  an inline image's binary stays intact and the diff between a page and its
+  redacted twin is only what actually went. A glyph goes when the blackouts
+  cover more than a third of its box; a grazed character stays and is painted
+  over, which is why the tool says to cover a little more than you need.
+
+  Marks live in the page's own entry rather than in a layer of their own, so
+  turning, moving and undo carry them without a code path each.
+
+  Alongside it, a metadata panel in the same spirit as the image cleaner: every
+  field the file discloses about whoever made it — title, author, the program
+  and version, the timestamps, the XMP packet beside the document, the file
+  identifier — each with what it gives away, and a switch per field.
+
+  Because "covered" and "deleted" look identical on screen and differ only in
+  the bytes, the claim is [checked against the saved
+  bytes](tools/verify/pdf-toolkit.html) rather than asserted: a blackout's word
+  must be absent from the file, a highlight's must survive, and the page must
+  carry exactly one set of instructions. That last one is a bug that happened —
+  the rewrite was correct and `/Contents` pointed at it, while the original
+  stream stayed in the file as an object nothing referred to, so the page
+  looked right and `strings` still found the words. The same assertions run
+  under node with `node pdf-toolkit/selftest.js`.
 
 - [Metadata Cleaner](metadata-cleaner/) — read every metadata field a
   JPEG, PNG or WebP carries (EXIF, GPS, XMP, IPTC, colour profile, embedded
@@ -52,27 +90,150 @@ Raster and vector images, type, colour, audio and video.
   remove. Works on batches or single files, and is lossless: the pixels are
   never re-encoded.
 
-- [Chiptune Tracker](chiptune-tracker/) — write music for the NES sound chip in
-  a pattern grid: two pulse channels with four duty cycles, a triangle with 32
-  fixed levels and no volume control, and noise off a 15-bit shift register.
-  Instruments are per-frame sequences rather than envelopes, which is how every
-  sound driver on the console did it, and the difference between a note that
-  decays and one that sustains is a loop point.
+- [Bridge Days](bridge-days/) — find long weekends, bridge days (*Fenstertage*)
+  and multi-day vacation stretches for a chosen year without leaving the
+  browser. Public holidays are computed directly from calendar rules and
+  Gregorian Easter (Austrian national holidays with optional *Landesfeiertage*
+  per Bundesland, plus Germany and Switzerland), alongside Austrian school
+  holidays by Bundesland so every break flags whether it overlaps a school
+  break or sits outside them. Select breaks to build a leave plan on the
+  twelve-month calendar and export the chosen dates as an `.ics` file.
 
-  The chip is arithmetic, not samples:
-  [`chiptune-tracker/apu.js`](chiptune-tracker/apu.js) steps each voice in CPU
-  cycles at four times the output rate and decimates, mixes through the
-  hardware's measured non-linear ladders, and applies the analog filters on the
-  console's output. What that buys is the wrongness — pitch is an integer
-  divider off one 1.789773 MHz clock, so a note is only ever the nearest one
-  available and the page prints the error in cents; tempo is a whole number of
-  video frames, so speed 6 is 150.2 BPM and speed 7 is 128.8 and there is
-  nothing between them; the noise channel has sixteen periods and no pitch at
-  all.
+- [Room Planner](room-planner/) — draw rooms to scale in centimetres, put
+  doors and windows in their walls, and place furniture from a catalogue of
+  38 pieces in typical sizes, drawn as plan symbols. Rooms are traced
+  along the inside face of their walls, so wall lengths and areas are the ones
+  a tape measure gives. A picked piece shows its distance to the nearest wall
+  or piece on each side, and a piece that overlaps another, stands in a wall
+  or blocks a door is hatched and named. The plan is kept in the browser,
+  saved to and opened from a JSON file, and exported as PNG or SVG.
 
-  One render serves both the transport and the export, so the WAV cannot differ
-  from what was heard. A song is a few kilobytes of integers, saved to a file
-  rather than a server. Note entry wants a keyboard, and the page says so.
+- [Route Sheet](route-sheet/) — a route in, a printable sheet out: an overview
+  map with the path on it, a scale bar and a north arrow, and every turn
+  numbered, with how far along it is, how far to the next, and its coordinates.
+  Paper needs no signal and no battery, which is the whole argument for it.
+
+  The formats split in two, and the split is what the tool is about. GPX, TCX,
+  KML, KMZ and GeoJSON carry the path itself, every vertex of it, and so does a
+  response from the Google Directions, OSRM, Mapbox or GraphHopper routing APIs
+  — the last of which arrive with written instructions already in them, street
+  names and all. A link from Google Maps, Waze, Apple Maps, OpenStreetMap or
+  Bing carries only the *stops*, because none of the five publishes the road
+  between them; those draw as a dashed line that the sheet labels, in as many
+  words, as not a road. A `maps.app.goo.gl` short link cannot be opened at all:
+  following it is a cross-origin redirect the browser forbids, and resolving it
+  on somebody's server would hand over a destination to save a paste.
+
+  A recorded track has no instructions in it, which is the ordinary case, so
+  they are read out of the shape. The direction of travel is measured over a
+  window either side of each point rather than between neighbours — at one
+  sample apart a GPS fix is noise, at fifty metres it is the road — and where it
+  changes by enough the tool says so, with the angle turned through and the
+  compass heading it leaves on. Against a fixture of straight legs and known
+  corners under ±3 m of jitter, it recovers every corner to within a few degrees
+  and to the right tenth of a kilometre. It can never name a street, and the
+  page says so; that is the price of not sending the route to anybody.
+
+  The PDF is written here, byte by byte, as the two above it are. The turn
+  arrow is drawn at the angle the route actually turns through rather than
+  picked from four pictures, so a bend and a right angle do not look alike. With
+  the map switched on, tiles are fetched at print resolution and at a whole-
+  number zoom, so a tile pixel is a paper pixel, and put through a tone curve
+  that lifts the mid-tones while holding the street names dark — a flat fade
+  toward white takes the most out of exactly the type the map was fetched for.
+
+- [Network Inspector](network-inspector/) — shows what the browser discloses to
+  every site before any interaction, from keyboard layout and installed voices
+  to a device fingerprint; breaks the page's own requests into DNS, TCP, TLS
+  and wait time; and measures the connection. An IP lookup, a WebRTC probe, a
+  scan of local listening ports and a sweep of the local network are each
+  behind a button.
+
+- [Star Chart](star-chart/) — the sky over a place and an hour: 9,096 stars to
+  magnitude 6.5, the 88 constellation figures, 109 Messier objects, the five
+  naked-eye planets, and the Moon drawn with the phase and the orientation it
+  actually has. The whole visible hemisphere is one stereographic circle with
+  the zenith in the middle and east on the *left*, because the chart is the sky
+  seen from inside it rather than a map of the ground. Drag to look around,
+  pinch or scroll to zoom, and touch anything on it for its designation,
+  distance, spectrum and present altitude.
+
+  Nothing is looked up. Catalogue positions are carried forward by each star's
+  own proper motion, then precessed, nutated and aberrated to the equinox of the
+  date; the Sun, Moon and planets are summed from VSOP87D and ELP2000-82B every
+  time the clock moves. Measured against JPL DE440s over 1950–2100, the worst
+  error is 0.5″ for stars, 1.5″ for the Sun, 4″ for the planets and 27″ for the
+  Moon — a fiftieth of the Moon's own width. The tolerances are asserted in
+  [`star-chart/js/selftest.js`](star-chart/js/selftest.js), which runs both under
+  node and at [`tools/verify/star-chart.html`](tools/verify/star-chart.html) off
+  one set of assertions, against reference positions printed by Skyfield rather
+  than by this tool.
+
+  Nine thousand stars cannot each take the full reduction every frame, so the
+  drawing path composes precession, nutation, the Earth's rotation and the
+  observer's latitude into a single 3×3 matrix and spends nine multiplications
+  per star. The detail panel takes the slow exact route instead, because a
+  number a reader can copy down should not be the fast approximation; the two
+  agree to well under an arcsecond, which is a fraction of a pixel. It is on
+  `fetch` for one reason: turning a typed place name into coordinates. Type
+  coordinates, or press *here*, and it opens no socket.
+
+- [Bingo Cards](bingo-cards/) — enter the squares and it counts the
+  number of distinct cards that list can produce, exactly, at any number of
+  digits. Request any number of cards and it generates that many, all
+  different, from a seed so the same set can be reproduced. A logo or a QR code
+  can be given the free square or a corner of the page, and the line at the
+  foot saying where the cards were made can be switched off. The PDF is one
+  card per page and is written here without a library.
+
+### Niche
+
+Focused creative, audio and statistical workbenches.
+
+- [Random Numbers](random-numbers/) — draw from eleven distributions
+  in up to ten dimensions, seeded and reproducible, with summary statistics and
+  CSV/JSON export.
+
+- [Portrait](portrait/) — reduce a photograph of a face to one bit. Two models
+  run in the tab: one returns 478 face landmarks and decides where the head is,
+  the other labels every pixel as background, hair, body skin, face skin,
+  clothes or accessory. The first crops, the second says which part each pixel
+  belongs to. Both are served from this site, so nothing is fetched and the
+  picture is only ever read by the page that opened it.
+
+  The landmarker runs on the CPU deliberately. On the GPU delegate it returns
+  exactly one face however high `numFaces` is set, so a picture of two people
+  silently loses one; a single still frame costs little on the CPU. The head
+  crop is squared and then clamped inside the picture, because a square that
+  runs off the edge is padded with white, and that padding belongs to no
+  component and can never be drawn.
+
+  Reduction is per component rather than per picture. Each part carries its own
+  method and its own settings, and its threshold is computed from its own
+  pixels: a face's histogram and a jacket's have nothing to say to each other,
+  and one global cut has to compromise between them. So the clothes can be
+  solid while the face keeps every wrinkle. Seven published methods are
+  offered and none is invented here — Otsu; Sauvola and Bradley, which
+  threshold against a local neighbourhood and come from document scanning;
+  Floyd–Steinberg, Atkinson and an ordered Bayer matrix, which hold apparent
+  tone as dot density; and XDoG, an extended difference of Gaussians published
+  for stylising portraits, which is the one that draws hair as strokes rather
+  than as a mass of shadow. Each is previewed on the actual picture, so the
+  choice is made by looking.
+
+  The SVG is traced, not wrapped. The boundary between ink and paper is an
+  isoline at a half, so marching squares walks it, Douglas–Peucker simplifies
+  it and Chaikin rounds it; the result is emitted as one path under the
+  even-odd rule, which turns a loop inside a loop into a hole without anyone
+  computing nesting.
+
+  A face has to be about an eighth of the frame's width to be found at all —
+  measured, not guessed: detection holds at twelve per cent and fails at
+  eleven. This is a portrait tool, not a way to pick a face out of a crowd.
+
+- [Pixel Art Editor](draw-svg/) — draw pixel art on a grid-snapped canvas,
+  starting from a standard sprite size or a custom one, and export the result
+  as an SVG file.
 
 - [Sound Spectrum](fourier-bench/) — take a sound apart into the sinusoids it is
   made of. Drop in a file, record through the microphone, or start from a
@@ -121,6 +282,28 @@ Raster and vector images, type, colour, audio and video.
   blur together. The line under the spectrogram prints that trade as a product
   which does not depend on the frame size at all.
 
+- [Chiptune Tracker](chiptune-tracker/) — write music for the NES sound chip in
+  a pattern grid: two pulse channels with four duty cycles, a triangle with 32
+  fixed levels and no volume control, and noise off a 15-bit shift register.
+  Instruments are per-frame sequences rather than envelopes, which is how every
+  sound driver on the console did it, and the difference between a note that
+  decays and one that sustains is a loop point.
+
+  The chip is arithmetic, not samples:
+  [`chiptune-tracker/apu.js`](chiptune-tracker/apu.js) steps each voice in CPU
+  cycles at four times the output rate and decimates, mixes through the
+  hardware's measured non-linear ladders, and applies the analog filters on the
+  console's output. What that buys is the wrongness — pitch is an integer
+  divider off one 1.789773 MHz clock, so a note is only ever the nearest one
+  available and the page prints the error in cents; tempo is a whole number of
+  video frames, so speed 6 is 150.2 BPM and speed 7 is 128.8 and there is
+  nothing between them; the noise channel has sixteen periods and no pitch at
+  all.
+
+  One render serves both the transport and the export, so the WAV cannot differ
+  from what was heard. A song is a few kilobytes of integers, saved to a file
+  rather than a server. Note entry wants a keyboard, and the page says so.
+
 - [Overprint](overprint/) — lay coloured squares, circles, triangles and
   hexagons over one another and watch every overlap take the colour those two
   make. Two models: ink, which multiplies plates onto white paper so overlaps
@@ -162,131 +345,57 @@ Raster and vector images, type, colour, audio and video.
   saying what to. The `-text` companions are not offered: their whole job is to
   stand in for a plate below 18px, and there is no type on the sheet.
 
-- [Morse Key](morse-key/) — the space bar is the key. A short press is a dit, a
-  long one a dah, and the length of the silence after it decides where one
-  letter ends and the next begins. Nothing is typed: the only two numbers the
-  tool reads are how long you held and how long you waited.
+- [Eclipse Countdown](eclipse-countdown/) — the same arithmetic applied to a
+  narrower question: from a given place, when is the next eclipse and what will
+  it look like? A clock counts down to each phase beside a drawing of the Sun
+  at the moment on the clock, with the Moon at its true separation and position
+  angle and the horizon at true scale, so a Sun that sets mid-eclipse is drawn
+  setting. Below, every phase with its local time, UT and Sun altitude. A
+  preview plays the whole eclipse in 15 seconds.
 
-  Morse has one length in it, the dit, and everything else is counted in dits. A
-  dah is three, the gap inside a letter is one, between letters three, between
-  words seven. So the code is a rhythm rather than an alphabet, and two
-  operators at different speeds send the same thing as long as the ratios hold.
-  The speed dial sets how long a dit is in milliseconds — at twelve words a
-  minute, by the standard word PARIS, a tenth of a second — and everything else
-  follows from it. A press is read as a dah past two units, a silence ends the
-  letter past two and adds a word space past five: the midpoints between the
-  lengths the code defines, and so where the guess is least likely to be wrong.
+  Above that sits every eclipse on file as a strip of cards, each drawing the
+  Sun that eclipse leaves at your own place — total, annular, a graze, or
+  nothing at all where the shadow misses. Picking one moves the whole report to
+  it, and the pick travels in the link. The catalogue holds every solar eclipse
+  from 2026 to 2035, partial ones included.
 
-  Because the thresholds are somebody's speed and not yours, the tool measures
-  the speed you are actually sending at from the median of your own dits, prints
-  it beside the dial, and offers to adopt it. The paper tape is the same
-  reading, drawn: sixty units of tape wide, a tick for every unit, each mark a
-  bar as long as you held it, with the bar you are still holding coloured until
-  you let go. It is the register the operators read lengths off, and it is here
-  because the whole tool is a claim about durations that would otherwise be
-  invisible.
+  A horizon check reads the skyline in the strip of sky the eclipse crosses and
+  draws it upright: the quarter hour either side of totality, with the ground
+  filled in and the Sun's path across it. It reports what the skyline is made
+  of as well as its height, because a block 40 km away is a mountain range and
+  a block 150 m away is a roof. Once read, that skyline replaces the flat
+  horizon in the drawing above.
 
-  The alphabet is built from the same table the decoder reads, so a character
-  the tool can decode and one the page prints cannot come apart. While a letter
-  is part way through, every pattern the partial has ruled out fades, which
-  turns the chart into a live account of what you have narrowed it to. A pattern
-  with nothing against it is printed in angle brackets the way an operator
-  writes a prosign, rather than dropped. Where a punctuation mark and a prosign
-  share a pattern the mark is what prints and the operator's name for it sits
-  beside it in the chart, so `.-.-.` is a `+` on the line and `AR` in the
-  margin.
+  Because people take eye protection off during totality, the timing is treated
+  as a correctness problem rather than a display problem. The elements come from
+  a modern ephemeris and the reduction is checked against it: reducing the
+  shipped elements and root-solving the apparent separation of the two discs
+  straight out of DE440s agree to under 40 ms at every contact, at fifteen sites
+  across nine eclipses ([`tools/eclipse-check.py`](tools/eclipse-check.py)).
+  What that accuracy does *not* include is stated in the tool: delta-T, the
+  Earth's rotation years from now, which is worth about a second this decade and
+  a few by the mid-2030s and shifts the whole clock; and the Moon's limb, which
+  is mountains rather than a circle and moves second and third contact a second
+  or two either way. The umbral cone uses the smaller lunar radius the
+  predictions have always used, which makes printed totality about three seconds
+  shorter than the mean limb would give. The horizon check reads the ground
+  under the reader as well as the skyline, so from then on the times are for
+  their altitude rather than for sea level. The page says, next to the clock,
+  that filters come off at the last bead of sunlight and not on a timer.
 
-  The sidetone is one oscillator running for the life of the page with a gain
-  gating it, ramped over a few milliseconds at each end. Gating a sine by
-  starting and stopping it clicks, and the click is louder than the note.
+  It holds no eclipse data or arithmetic of its own: the catalogue, engine and
+  terrain reader are Recon's files
+  ([`eclipse-recon/js/eclipses.js`](eclipse-recon/js/eclipses.js),
+  [`eclipse-recon/js/bessel.js`](eclipse-recon/js/bessel.js),
+  [`eclipse-recon/js/terrain.js`](eclipse-recon/js/terrain.js)), loaded from
+  the neighbouring folder rather than copied, so the two tools cannot disagree.
+  It is on `fetch` for two reasons, each behind its own button: converting a
+  typed place name to coordinates, and reading the terrain. Enter coordinates
+  and skip the horizon check and it opens no socket.
 
-- [Morse Speed Test](morse-bench/) — a typing test for the key next door. A set of
-  words goes up, you send them on the space bar, and the clock starts on your
-  first press. With the crib shown the dits and dahs sit under every letter of
-  the word in hand and you are practising your hand; with it hidden the word is
-  all you get, and the question is whether you know the code.
+### Curiosities
 
-  A typing test has one speed in it. Morse has two, and telling them apart is
-  what the bench is for. *Character speed* is what your elements imply: a dit is
-  one unit, so the median of your dits fixes the unit and 1200 divided by it is
-  the speed a receiving operator would call your code speed. *Effective speed*
-  is what you actually got through: the units the run asked for, over the
-  seconds it took. For a fluent operator the two are nearly one number. For
-  everybody else the second is a fraction of the first, because the elements
-  come out at the speed they were drilled at while the gaps hold however long it
-  takes to remember what comes next — and that split is the thing a single
-  number cannot report.
-
-  Words per minute is a real unit here rather than a count of words. PARIS is
-  fifty units counting the space after it, so a passage worth *n* units sent in
-  *t* seconds went out at 60*n*/50*t* words a minute whatever the words were.
-  The bench charges for the characters it asked for and the three units of
-  silence between each pair, and not for the space between words, because the
-  next word opens the moment the last letter of this one lands and that space is
-  never sent. What that buys is exactness rather than tidiness: a run keyed at
-  strict timing on the dial reads back the dial's own speed to the decimal
-  place, which is what the tool is verified against.
-
-  Corrections use the trade's signal rather than the keyboard's. Eight dits — the
-  pattern no character claims — puts the word back to its start and costs what a
-  correction should cost, which is the seconds it took. The characters already
-  fumbled stay on the tally, because the signal takes back the text and not the
-  record. Backspace clears a pattern part way through and nothing else.
-
-  Material is either ordinary English words, the way a typing test does it, or
-  five-character groups drawn evenly from the twenty-six letters and the ten
-  digits, which is what the licence exam sent. The second is there because
-  English is not evenly spread over the alphabet — E is one element and Q is
-  four, and a run of common words is mostly the cheap end of the code, so a
-  score off it says as much about letter frequency as about the hand. The
-  per-character table at the foot is where that pays: every character the run
-  touched, slowest first, at its own speed in words a minute, measured from the
-  first press for it to the first press for the next, so the pause before a
-  character lands on the character you were reaching for rather than on the one
-  you had just finished. What shows up is which letters are costing you the run.
-
-  The alphabet, the thresholds, the sidetone and the key itself are
-  [`morse-key/morse.js`](morse-key/morse.js), loaded from the neighbouring
-  folder rather than copied, the same arrangement Eclipse Countdown has with
-  Eclipse Planner, so the two tools cannot disagree about what a pattern means or
-  where a letter ends.
-
-- [Portrait](portrait/) — reduce a photograph of a face to one bit. Two models
-  run in the tab: one returns 478 face landmarks and decides where the head is,
-  the other labels every pixel as background, hair, body skin, face skin,
-  clothes or accessory. The first crops, the second says which part each pixel
-  belongs to. Both are served from this site, so nothing is fetched and the
-  picture is only ever read by the page that opened it.
-
-  The landmarker runs on the CPU deliberately. On the GPU delegate it returns
-  exactly one face however high `numFaces` is set, so a picture of two people
-  silently loses one; a single still frame costs little on the CPU. The head
-  crop is squared and then clamped inside the picture, because a square that
-  runs off the edge is padded with white, and that padding belongs to no
-  component and can never be drawn.
-
-  Reduction is per component rather than per picture. Each part carries its own
-  method and its own settings, and its threshold is computed from its own
-  pixels: a face's histogram and a jacket's have nothing to say to each other,
-  and one global cut has to compromise between them. So the clothes can be
-  solid while the face keeps every wrinkle. Seven published methods are
-  offered and none is invented here — Otsu; Sauvola and Bradley, which
-  threshold against a local neighbourhood and come from document scanning;
-  Floyd–Steinberg, Atkinson and an ordered Bayer matrix, which hold apparent
-  tone as dot density; and XDoG, an extended difference of Gaussians published
-  for stylising portraits, which is the one that draws hair as strokes rather
-  than as a mass of shadow. Each is previewed on the actual picture, so the
-  choice is made by looking.
-
-  The SVG is traced, not wrapped. The boundary between ink and paper is an
-  isoline at a half, so marching squares walks it, Douglas–Peucker simplifies
-  it and Chaikin rounds it; the result is emitted as one path under the
-  even-odd rule, which turns a loop inside a loop into a hole without anyone
-  computing nesting.
-
-  A face has to be about an eighth of the frame's width to be found at all —
-  measured, not guessed: detection holds at twelve per cent and fails at
-  eleven. This is a portrait tool, not a way to pick a face out of a crowd.
+Mathematical explorations, algorithmic benches and coding exercises.
 
 - [Fourier Drawing](fourier-atelier/) — drop in an SVG and watch a chain of
   rotating circles draw it as one unbroken line. The transform is the easy half.
@@ -320,119 +429,138 @@ Raster and vector images, type, colour, audio and video.
   longer than its own bounding box is dropped. What comes out is one path, one
   moveto, one closepath — one line.
 
-- [Room Planner](room-planner/) — draw rooms to scale in centimetres, put
-  doors and windows in their walls, and place furniture from a catalogue of
-  38 pieces in typical sizes, drawn as plan symbols. Rooms are traced
-  along the inside face of their walls, so wall lengths and areas are the ones
-  a tape measure gives. A picked piece shows its distance to the nearest wall
-  or piece on each side, and a piece that overlaps another, stands in a wall
-  or blocks a door is hatched and named. The plan is kept in the browser,
-  saved to and opened from a JSON file, and exported as PNG or SVG.
+- [Neural Network](neuron-bench/) — build a neural network a neuron at a time and
+  watch what each one adds. It starts where the whole subject starts: one neuron
+  with an identity activation is a linear regression, and the page does not ask
+  to be believed about that. It fits the closed-form least squares line on
+  exactly the rows the network trains on and prints both answers side by side,
+  where they agree to every digit shown.
 
-Planned: image, SVG, font, colour, audio and video toolkits.
+  Then it takes that apart. A straight line cannot follow a curve, so the same
+  neuron visibly settles for the best straight line and stops. Four points
+  arranged as XOR cannot be split by any straight line, so one neuron sits at
+  50% and a loss of exactly ln 2 — the loss of a model that has given up — while
+  two hidden units solve it outright. A third lesson runs that same two-unit
+  network from a different seed and it stays stuck at 50% forever, because two
+  is the bare theoretical minimum for XOR and lands in a local minimum from many
+  starting points. Solvable in principle and solvable in practice are different
+  claims, and the page makes both.
 
-### Documents
+  Four of the eleven lessons are failures, on purpose, because most of what is
+  worth knowing here is a failure mode. Turn normalisation off and planting
+  years near 1990 against trunk circumferences near 100 cm produce gradients so
+  mismatched that no single learning rate works. Run ReLU at a learning rate of
+  4 and seven of eight units go permanently silent — a unit pushed negative for
+  every input has a gradient of exactly zero from then on — which the panels
+  show as seven blank squares and one doing all the work. Start every weight at
+  zero and all eight units receive identical gradients forever, so eight
+  neurons have the power of one and every panel is the same picture. Starve a
+  twelve-hundred-weight network of rows and the two loss curves separate:
+  training loss falling while held-out loss turns upward.
 
-Tools whose output is a document or a printed sheet. The bingo generator is
-filed here rather than under computation, and Route Sheet here rather than
-under geospatial, because in both the artefact is the deliverable. The dividing
-line with Geospatial is what a tool reads: those measure something outside the
-browser, and this prints a file the reader supplied.
+  Thirteen activations, grouped in the menu by what they do to a total rather
+  than by when they were invented, and each drawn beside the layer that uses
+  it: the function solid, its slope dashed. The pair of lines is the lesson.
+  Sigmoid's slope lying flat against the axis at both ends is saturation; the
+  step's slope lying flat at zero everywhere is why the 1950s perceptron cannot
+  be trained by descent at all; ReLU's slope stepping from nothing to one at the
+  origin is the dead unit waiting to happen. Most of the rest are answers the
+  field has given to those — ELU curving down to −1 instead of lying flat,
+  softplus rounding the corner off, SiLU and GELU fading a unit in rather than
+  switching it on. Three are not sigmoid-shaped at all: an absolute value, a
+  Gaussian bump and a sine. The first settles XOR with a single hidden unit,
+  because |A − B| is XOR outright, where no single bend of any kind can — and
+  being the bare minimum it starts dead about a third of the time, exactly like
+  the two-unit case above it. Those even activations are also the one place a
+  zero bias is a mistake: a fold or a bump with no offset is the same shape in
+  the same place in every unit of the layer, eight neurons with the power of
+  one, so they start with their centres spread instead.
 
-- [PDF Toolkit](pdf-toolkit/) — merge, split, extract, reorder, delete and
-  rotate PDF pages, with a preview of every page that can be dragged. The PDF
-  engine is written from scratch: no library parses, renders or writes
-  anything.
+  The bench also remembers what you managed. It keeps a record book — the
+  lowest loss this browser has driven each set to, with the network, the rate
+  and the epoch that did it, and a dashed line across the loss plot at that
+  level while you try to beat it. The awkward part is honesty about comparison,
+  because a loss is a score against a question rather than a score. A record
+  therefore belongs to a set together with the three things that decide what its
+  number means — whether the inputs were normalised, how much was held back, and
+  the seed that chose which rows those were — and changing any of them starts a
+  new record instead of pretending the old one still applies, which is why the
+  same set can hold two. It is a personal best and not a leaderboard: there is
+  no server behind this page, and the book is in this browser's storage.
 
-  Two pens mark up a page. A **highlighter** in six pastels is written as
-  `/BM /Multiply`, which is what a real highlighter does — the pen is a filter,
-  not a coat of paint, so the ink under it stays black and only the paper takes
-  the colour. A **blackout** is the opposite claim: opaque ink, *and the page's
-  own instructions rewritten with everything under it removed* — the glyphs,
-  any image lying wholly inside it, any drawing that does.
+  Underneath each plot is one panel per hidden unit, and the units of a layer
+  share a colour scale rather than each being stretched to its own range. That
+  is the difference between a picture and a lie: scaled individually, a unit
+  contributing nothing looks exactly as strong as the one carrying the layer,
+  and a dead unit looks busy. Above two inputs there is nothing to draw a
+  boundary on, which is the ordinary case rather than a special one, so the
+  panels become the unit's actual weights and the main plot becomes a confusion
+  matrix or a predicted-against-actual scatter.
 
-  That second half is the whole point, and it is the part no screenshot can
-  show: a black rectangle painted over a name hides it from a reader and from
-  nobody else, because the characters are still in the file and the first text
-  extractor to come along hands them back. The rewrite is a second pass over
-  the content stream keeping the state the renderer keeps, since nothing in a
-  content stream says where a glyph lands — that follows from everything before
-  it. Runs of operators it does not change are copied through byte for byte, so
-  an inline image's binary stays intact and the diff between a page and its
-  redacted twin is only what actually went. A glyph goes when the blackouts
-  cover more than a third of its box; a grazed character stays and is painted
-  over, which is why the tool says to cover a little more than you need.
+  The data is the Vienna [Baumkataster](https://www.data.gv.at/datasets/c91a4635-8b7d-43fe-9b27-d95dec8392a7?locale=en)
+  — 53,740 trees across the eight commonest species — reached for through four
+  problems: the ash regression this began as, a two-input surface, one pair of
+  species that genuinely overlap so that no network gets them fully apart, and a
+  four-way classification with no picture available. Six synthetic sets whose
+  right answer is known in advance sit alongside them, and any CSV can be
+  dropped in.
 
-  Marks live in the page's own entry rather than in a layer of their own, so
-  turning, moving and undo carry them without a code path each.
+  The network, the training, the plots and the solver are written from scratch.
+  Training runs in a Web Worker — the first on the site — so the tab stays live
+  and there is no ceiling on how large a network someone wants to try. The
+  gradient is checked against finite differences on every activation and loss
+  pairing the interface can produce, in
+  [`js/selftest.js`](neuron-bench/js/selftest.js), which also runs under node.
 
-  Alongside it, a metadata panel in the same spirit as the image cleaner: every
-  field the file discloses about whoever made it — title, author, the program
-  and version, the timestamps, the XMP packet beside the document, the file
-  identifier — each with what it gives away, and a switch per field.
+- [Expression Problem](expression-problem/) — how objects and functions
+  relate, which is not that one is better. A program that handles several cases
+  and does several things with each of them is a grid: cases down the side,
+  operations along the top, one expression per cell. A language does not get to
+  decide what goes in the cells, only where the boxes go. Objects box the rows —
+  a class per case, holding every operation on it. Functions box the columns — a
+  function per operation, matching on every case.
 
-  Because "covered" and "deleted" look identical on screen and differ only in
-  the bytes, the claim is [checked against the saved
-  bytes](tools/verify/pdf-toolkit.html) rather than asserted: a blackout's word
-  must be absent from the file, a highlight's must survive, and the page must
-  carry exactly one set of instructions. That last one is a bug that happened —
-  the rewrite was correct and `/Contents` pointed at it, while the original
-  stream stayed in the file as an object nothing referred to, so the page
-  looked right and `strings` still found the words. The same assertions run
-  under node with `node pdf-toolkit/selftest.js`.
+  Press the other arrangement and the boxes turn ninety degrees while every cell
+  stays exactly where it was. Then add a case: one new box in the first
+  arrangement, every box opened in the second. Add an operation and it is the
+  mirror image. That is Wadler's expression problem, and it is the whole
+  relationship — two duals across one table, each cheap in the direction the
+  other is dear.
 
-- [Bingo Cards](bingo-cards/) — enter the squares and it counts the
-  number of distinct cards that list can produce, exactly, at any number of
-  digits. Request any number of cards and it generates that many, all
-  different, from a seed so the same set can be reproduced. A logo or a QR code
-  can be given the free square or a corner of the page, and the line at the
-  foot saying where the cards were made can be switched off. The PDF is one
-  card per page and is written here without a library.
+  Then walk one call down both roads at once, a step at a time. The class side
+  looks the method up on the value's own type: one hop, and the same one hop
+  whatever the case is, because a class already holds its own methods. The match
+  side has to ask, and it asks its arms in order, so a case near the bottom of
+  the list costs more questions than one near the top — walk a triangle and then
+  walk a circle. Both roads end on the same line, with the same names bound, and
+  come back with the same value. Different lengths, different work, one
+  destination.
 
-- [Route Sheet](route-sheet/) — a route in, a printable sheet out: an overview
-  map with the path on it, a scale bar and a north arrow, and every turn
-  numbered, with how far along it is, how far to the next, and its coordinates.
-  Paper needs no signal and no battery, which is the whole argument for it.
+  The cells are the model. The board, both assemblies, both walks and the
+  results are all derived from one object of expressions, so "only the boxes
+  moved" is a fact about the code rather than a caption. A cell is an expression
+  over its row's own field names — `math.pi * r * r`, not `self.r` and not
+  `shape["r"]` — and the class binds those names off `self` while the match
+  binds them in its pattern. That single decision is what lets one cell serve
+  both.
 
-  The formats split in two, and the split is what the tool is about. GPX, TCX,
-  KML, KMZ and GeoJSON carry the path itself, every vertex of it, and so does a
-  response from the Google Directions, OSRM, Mapbox or GraphHopper routing APIs
-  — the last of which arrive with written instructions already in them, street
-  names and all. A link from Google Maps, Waze, Apple Maps, OpenStreetMap or
-  Bing carries only the *stops*, because none of the five publishes the road
-  between them; those draw as a dashed line that the sheet labels, in as many
-  words, as not a road. A `maps.app.goo.gl` short link cannot be opened at all:
-  following it is a cross-origin redirect the browser forbids, and resolving it
-  on somebody's server would hand over a destination to save a paste.
+  The Python is read rather than mimed.
+  [`python.js`](expression-problem/python.js) is a small one written for this
+  page: a lexer, a Pratt parser over the expression grammar a cell is allowed,
+  and an evaluator that keeps ints and floats apart the way Python does, so
+  `b * h / 2` comes back `6.0` and not `6`, and `-7 % 3` comes back `2` and not
+  `-1`. The same token stream that runs a cell is the one that colours it, so a
+  thing painted as a number is a thing the evaluator read as a number.
 
-  A recorded track has no instructions in it, which is the ordinary case, so
-  they are read out of the shape. The direction of travel is measured over a
-  window either side of each point rather than between neighbours — at one
-  sample apart a GPS fix is noise, at fifty metres it is the road — and where it
-  changes by enough the tool says so, with the angle turned through and the
-  compass heading it leaves on. Against a fixture of straight legs and known
-  corners under ±3 m of jitter, it recovers every corner to within a few degrees
-  and to the right tenth of a kilometre. It can never name a street, and the
-  page says so; that is the price of not sending the route to anybody.
-
-  The PDF is written here, byte by byte, as the two above it are. The turn
-  arrow is drawn at the angle the route actually turns through rather than
-  picked from four pictures, so a bend and a right angle do not look alike. With
-  the map switched on, tiles are fetched at print resolution and at a whole-
-  number zoom, so a tile pixel is a paper pixel, and put through a tone curve
-  that lifts the mid-tones while holding the street names dark — a flat fade
-  toward white takes the most out of exactly the type the map was fetched for.
-
-Planned: QR codes and barcodes, text and document utilities, email tools.
-
-### Maths & Code
-
-Numbers, text as data, tables, archives and code — work whose output is a
-figure or another file rather than a rendering.
-
-- [Random Numbers](random-numbers/) — draw from eleven distributions
-  in up to ten dimensions, seeded and reproducible, with summary statistics and
-  CSV/JSON export.
+  Shipping a whole CPython to WebAssembly would have been ten megabytes and a
+  third-party fetch for a page of arithmetic, and showing Python while running
+  JavaScript underneath is the kind of quiet lie this site exists not to tell.
+  What the subset cannot read it says so about, where the answer would be.
+  [`selftest.js`](expression-problem/selftest.js) checks the arithmetic, every
+  cell the bench ships and the colouring itself against CPython's own answers —
+  in the browser at
+  [`tools/verify/expression-problem.html`](tools/verify/expression-problem.html)
+  and under node with `node expression-problem/selftest.js`, off one set.
 
 - [Abecedarian Distance](abecedarian/) — *billowy* and *almost* are already in
   alphabetical order; most other words would be under some other alphabet. This
@@ -607,139 +735,6 @@ figure or another file rather than a rendering.
   pick one of them and then explain which — counts need no denominator, and
   every share either figure draws can be got from them.
 
-- [Neural Network](neuron-bench/) — build a neural network a neuron at a time and
-  watch what each one adds. It starts where the whole subject starts: one neuron
-  with an identity activation is a linear regression, and the page does not ask
-  to be believed about that. It fits the closed-form least squares line on
-  exactly the rows the network trains on and prints both answers side by side,
-  where they agree to every digit shown.
-
-  Then it takes that apart. A straight line cannot follow a curve, so the same
-  neuron visibly settles for the best straight line and stops. Four points
-  arranged as XOR cannot be split by any straight line, so one neuron sits at
-  50% and a loss of exactly ln 2 — the loss of a model that has given up — while
-  two hidden units solve it outright. A third lesson runs that same two-unit
-  network from a different seed and it stays stuck at 50% forever, because two
-  is the bare theoretical minimum for XOR and lands in a local minimum from many
-  starting points. Solvable in principle and solvable in practice are different
-  claims, and the page makes both.
-
-  Four of the eleven lessons are failures, on purpose, because most of what is
-  worth knowing here is a failure mode. Turn normalisation off and planting
-  years near 1990 against trunk circumferences near 100 cm produce gradients so
-  mismatched that no single learning rate works. Run ReLU at a learning rate of
-  4 and seven of eight units go permanently silent — a unit pushed negative for
-  every input has a gradient of exactly zero from then on — which the panels
-  show as seven blank squares and one doing all the work. Start every weight at
-  zero and all eight units receive identical gradients forever, so eight
-  neurons have the power of one and every panel is the same picture. Starve a
-  twelve-hundred-weight network of rows and the two loss curves separate:
-  training loss falling while held-out loss turns upward.
-
-  Thirteen activations, grouped in the menu by what they do to a total rather
-  than by when they were invented, and each drawn beside the layer that uses
-  it: the function solid, its slope dashed. The pair of lines is the lesson.
-  Sigmoid's slope lying flat against the axis at both ends is saturation; the
-  step's slope lying flat at zero everywhere is why the 1950s perceptron cannot
-  be trained by descent at all; ReLU's slope stepping from nothing to one at the
-  origin is the dead unit waiting to happen. Most of the rest are answers the
-  field has given to those — ELU curving down to −1 instead of lying flat,
-  softplus rounding the corner off, SiLU and GELU fading a unit in rather than
-  switching it on. Three are not sigmoid-shaped at all: an absolute value, a
-  Gaussian bump and a sine. The first settles XOR with a single hidden unit,
-  because |A − B| is XOR outright, where no single bend of any kind can — and
-  being the bare minimum it starts dead about a third of the time, exactly like
-  the two-unit case above it. Those even activations are also the one place a
-  zero bias is a mistake: a fold or a bump with no offset is the same shape in
-  the same place in every unit of the layer, eight neurons with the power of
-  one, so they start with their centres spread instead.
-
-  The bench also remembers what you managed. It keeps a record book — the
-  lowest loss this browser has driven each set to, with the network, the rate
-  and the epoch that did it, and a dashed line across the loss plot at that
-  level while you try to beat it. The awkward part is honesty about comparison,
-  because a loss is a score against a question rather than a score. A record
-  therefore belongs to a set together with the three things that decide what its
-  number means — whether the inputs were normalised, how much was held back, and
-  the seed that chose which rows those were — and changing any of them starts a
-  new record instead of pretending the old one still applies, which is why the
-  same set can hold two. It is a personal best and not a leaderboard: there is
-  no server behind this page, and the book is in this browser's storage.
-
-  Underneath each plot is one panel per hidden unit, and the units of a layer
-  share a colour scale rather than each being stretched to its own range. That
-  is the difference between a picture and a lie: scaled individually, a unit
-  contributing nothing looks exactly as strong as the one carrying the layer,
-  and a dead unit looks busy. Above two inputs there is nothing to draw a
-  boundary on, which is the ordinary case rather than a special one, so the
-  panels become the unit's actual weights and the main plot becomes a confusion
-  matrix or a predicted-against-actual scatter.
-
-  The data is the Vienna [Baumkataster](https://www.data.gv.at/datasets/c91a4635-8b7d-43fe-9b27-d95dec8392a7?locale=en)
-  — 53,740 trees across the eight commonest species — reached for through four
-  problems: the ash regression this began as, a two-input surface, one pair of
-  species that genuinely overlap so that no network gets them fully apart, and a
-  four-way classification with no picture available. Six synthetic sets whose
-  right answer is known in advance sit alongside them, and any CSV can be
-  dropped in.
-
-  The network, the training, the plots and the solver are written from scratch.
-  Training runs in a Web Worker — the first on the site — so the tab stays live
-  and there is no ceiling on how large a network someone wants to try. The
-  gradient is checked against finite differences on every activation and loss
-  pairing the interface can produce, in
-  [`js/selftest.js`](neuron-bench/js/selftest.js), which also runs under node.
-
-- [Expression Problem](expression-problem/) — how objects and functions
-  relate, which is not that one is better. A program that handles several cases
-  and does several things with each of them is a grid: cases down the side,
-  operations along the top, one expression per cell. A language does not get to
-  decide what goes in the cells, only where the boxes go. Objects box the rows —
-  a class per case, holding every operation on it. Functions box the columns — a
-  function per operation, matching on every case.
-
-  Press the other arrangement and the boxes turn ninety degrees while every cell
-  stays exactly where it was. Then add a case: one new box in the first
-  arrangement, every box opened in the second. Add an operation and it is the
-  mirror image. That is Wadler's expression problem, and it is the whole
-  relationship — two duals across one table, each cheap in the direction the
-  other is dear.
-
-  Then walk one call down both roads at once, a step at a time. The class side
-  looks the method up on the value's own type: one hop, and the same one hop
-  whatever the case is, because a class already holds its own methods. The match
-  side has to ask, and it asks its arms in order, so a case near the bottom of
-  the list costs more questions than one near the top — walk a triangle and then
-  walk a circle. Both roads end on the same line, with the same names bound, and
-  come back with the same value. Different lengths, different work, one
-  destination.
-
-  The cells are the model. The board, both assemblies, both walks and the
-  results are all derived from one object of expressions, so "only the boxes
-  moved" is a fact about the code rather than a caption. A cell is an expression
-  over its row's own field names — `math.pi * r * r`, not `self.r` and not
-  `shape["r"]` — and the class binds those names off `self` while the match
-  binds them in its pattern. That single decision is what lets one cell serve
-  both.
-
-  The Python is read rather than mimed.
-  [`python.js`](expression-problem/python.js) is a small one written for this
-  page: a lexer, a Pratt parser over the expression grammar a cell is allowed,
-  and an evaluator that keeps ints and floats apart the way Python does, so
-  `b * h / 2` comes back `6.0` and not `6`, and `-7 % 3` comes back `2` and not
-  `-1`. The same token stream that runs a cell is the one that colours it, so a
-  thing painted as a number is a thing the evaluator read as a number.
-
-  Shipping a whole CPython to WebAssembly would have been ten megabytes and a
-  third-party fetch for a page of arithmetic, and showing Python while running
-  JavaScript underneath is the kind of quiet lie this site exists not to tell.
-  What the subset cannot read it says so about, where the answer would be.
-  [`selftest.js`](expression-problem/selftest.js) checks the arithmetic, every
-  cell the bench ships and the colouring itself against CPython's own answers —
-  in the browser at
-  [`tools/verify/expression-problem.html`](tools/verify/expression-problem.html)
-  and under node with `node expression-problem/selftest.js`, off one set.
-
 - [Odometer](odometer/) — count in any base from 2 to 16 on a row of reels,
   binary to start. Each reel shows one digit, and a reel that passes its last
   digit goes back to 0 and pushes the reel on its left up by one. The number
@@ -762,52 +757,94 @@ figure or another file rather than a rendering.
   real counter solves that with a small transfer wheel behind the frame at that
   one spot, and the page says so rather than drawing the impossible version.
 
-- [Bridge Days](bridge-days/) — find long weekends, bridge days (*Fenstertage*)
-  and multi-day vacation stretches for a chosen year without leaving the
-  browser. Public holidays are computed directly from calendar rules and
-  Gregorian Easter (Austrian national holidays with optional *Landesfeiertage*
-  per Bundesland, plus Germany and Switzerland), alongside Austrian school
-  holidays by Bundesland so every break flags whether it overlaps a school
-  break or sits outside them. Select breaks to build a leave plan on the
-  twelve-month calendar and export the chosen dates as an `.ics` file.
+- [Morse Key](morse-key/) — the space bar is the key. A short press is a dit, a
+  long one a dah, and the length of the silence after it decides where one
+  letter ends and the next begins. Nothing is typed: the only two numbers the
+  tool reads are how long you held and how long you waited.
 
-Planned: CSV and spreadsheet toolkit, developer tools, archive and file tools,
-calendar and date tools.
+  Morse has one length in it, the dit, and everything else is counted in dits. A
+  dah is three, the gap inside a letter is one, between letters three, between
+  words seven. So the code is a rhythm rather than an alphabet, and two
+  operators at different speeds send the same thing as long as the ratios hold.
+  The speed dial sets how long a dit is in milliseconds — at twelve words a
+  minute, by the standard word PARIS, a tenth of a second — and everything else
+  follows from it. A press is read as a dah past two units, a silence ends the
+  letter past two and adds a word space past five: the midpoints between the
+  lengths the code defines, and so where the guess is least likely to be wrong.
 
-### Sky & Network
+  Because the thresholds are somebody's speed and not yours, the tool measures
+  the speed you are actually sending at from the median of your own dits, prints
+  it beside the dial, and offers to adopt it. The paper tape is the same
+  reading, drawn: sixty units of tape wide, a tick for every unit, each mark a
+  bar as long as you held it, with the bar you are still holding coloured until
+  you let go. It is the register the operators read lengths off, and it is here
+  because the whole tool is a claim about durations that would otherwise be
+  invisible.
 
-Tools that measure something outside the browser rather than a file the reader
-supplied: terrain, sky and the network connection. Every rung above `local` is
-in this category, which follows from the definition.
+  The alphabet is built from the same table the decoder reads, so a character
+  the tool can decode and one the page prints cannot come apart. While a letter
+  is part way through, every pattern the partial has ruled out fades, which
+  turns the chart into a live account of what you have narrowed it to. A pattern
+  with nothing against it is printed in angle brackets the way an operator
+  writes a prosign, rather than dropped. Where a punctuation mark and a prosign
+  share a pattern the mark is what prints and the operator's name for it sits
+  beside it in the chart, so `.-.-.` is a `+` on the line and `AR` in the
+  margin.
 
-- [Star Chart](star-chart/) — the sky over a place and an hour: 9,096 stars to
-  magnitude 6.5, the 88 constellation figures, 109 Messier objects, the five
-  naked-eye planets, and the Moon drawn with the phase and the orientation it
-  actually has. The whole visible hemisphere is one stereographic circle with
-  the zenith in the middle and east on the *left*, because the chart is the sky
-  seen from inside it rather than a map of the ground. Drag to look around,
-  pinch or scroll to zoom, and touch anything on it for its designation,
-  distance, spectrum and present altitude.
+  The sidetone is one oscillator running for the life of the page with a gain
+  gating it, ramped over a few milliseconds at each end. Gating a sine by
+  starting and stopping it clicks, and the click is louder than the note.
 
-  Nothing is looked up. Catalogue positions are carried forward by each star's
-  own proper motion, then precessed, nutated and aberrated to the equinox of the
-  date; the Sun, Moon and planets are summed from VSOP87D and ELP2000-82B every
-  time the clock moves. Measured against JPL DE440s over 1950–2100, the worst
-  error is 0.5″ for stars, 1.5″ for the Sun, 4″ for the planets and 27″ for the
-  Moon — a fiftieth of the Moon's own width. The tolerances are asserted in
-  [`star-chart/js/selftest.js`](star-chart/js/selftest.js), which runs both under
-  node and at [`tools/verify/star-chart.html`](tools/verify/star-chart.html) off
-  one set of assertions, against reference positions printed by Skyfield rather
-  than by this tool.
+- [Morse Speed Test](morse-bench/) — a typing test for the key next door. A set of
+  words goes up, you send them on the space bar, and the clock starts on your
+  first press. With the crib shown the dits and dahs sit under every letter of
+  the word in hand and you are practising your hand; with it hidden the word is
+  all you get, and the question is whether you know the code.
 
-  Nine thousand stars cannot each take the full reduction every frame, so the
-  drawing path composes precession, nutation, the Earth's rotation and the
-  observer's latitude into a single 3×3 matrix and spends nine multiplications
-  per star. The detail panel takes the slow exact route instead, because a
-  number a reader can copy down should not be the fast approximation; the two
-  agree to well under an arcsecond, which is a fraction of a pixel. It is on
-  `fetch` for one reason: turning a typed place name into coordinates. Type
-  coordinates, or press *here*, and it opens no socket.
+  A typing test has one speed in it. Morse has two, and telling them apart is
+  what the bench is for. *Character speed* is what your elements imply: a dit is
+  one unit, so the median of your dits fixes the unit and 1200 divided by it is
+  the speed a receiving operator would call your code speed. *Effective speed*
+  is what you actually got through: the units the run asked for, over the
+  seconds it took. For a fluent operator the two are nearly one number. For
+  everybody else the second is a fraction of the first, because the elements
+  come out at the speed they were drilled at while the gaps hold however long it
+  takes to remember what comes next — and that split is the thing a single
+  number cannot report.
+
+  Words per minute is a real unit here rather than a count of words. PARIS is
+  fifty units counting the space after it, so a passage worth *n* units sent in
+  *t* seconds went out at 60*n*/50*t* words a minute whatever the words were.
+  The bench charges for the characters it asked for and the three units of
+  silence between each pair, and not for the space between words, because the
+  next word opens the moment the last letter of this one lands and that space is
+  never sent. What that buys is exactness rather than tidiness: a run keyed at
+  strict timing on the dial reads back the dial's own speed to the decimal
+  place, which is what the tool is verified against.
+
+  Corrections use the trade's signal rather than the keyboard's. Eight dits — the
+  pattern no character claims — puts the word back to its start and costs what a
+  correction should cost, which is the seconds it took. The characters already
+  fumbled stay on the tally, because the signal takes back the text and not the
+  record. Backspace clears a pattern part way through and nothing else.
+
+  Material is either ordinary English words, the way a typing test does it, or
+  five-character groups drawn evenly from the twenty-six letters and the ten
+  digits, which is what the licence exam sent. The second is there because
+  English is not evenly spread over the alphabet — E is one element and Q is
+  four, and a run of common words is mostly the cheap end of the code, so a
+  score off it says as much about letter frequency as about the hand. The
+  per-character table at the foot is where that pays: every character the run
+  touched, slowest first, at its own speed in words a minute, measured from the
+  first press for it to the first press for the next, so the pause before a
+  character lands on the character you were reaching for rather than on the one
+  you had just finished. What shows up is which letters are costing you the run.
+
+  The alphabet, the thresholds, the sidetone and the key itself are
+  [`morse-key/morse.js`](morse-key/morse.js), loaded from the neighbouring
+  folder rather than copied, the same arrangement Eclipse Countdown has with
+  Eclipse Planner, so the two tools cannot disagree about what a pattern means or
+  where a letter ends.
 
 - [Eclipse Planner](eclipse-recon/) — a planning console for a solar eclipse.
   The path is computed from Besselian elements in the browser, with an animated
@@ -849,84 +886,17 @@ in this category, which follows from the definition.
   plates: it is perceptually uniform and legible under every form of colour
   vision, and the field is data rather than page furniture. Works on a phone.
 
-- [Eclipse Countdown](eclipse-countdown/) — the same arithmetic applied to a
-  narrower question: from a given place, when is the next eclipse and what will
-  it look like? A clock counts down to each phase beside a drawing of the Sun
-  at the moment on the clock, with the Moon at its true separation and position
-  angle and the horizon at true scale, so a Sun that sets mid-eclipse is drawn
-  setting. Below, every phase with its local time, UT and Sun altitude. A
-  preview plays the whole eclipse in 15 seconds.
-
-  Above that sits every eclipse on file as a strip of cards, each drawing the
-  Sun that eclipse leaves at your own place — total, annular, a graze, or
-  nothing at all where the shadow misses. Picking one moves the whole report to
-  it, and the pick travels in the link. The catalogue holds every solar eclipse
-  from 2026 to 2035, partial ones included.
-
-  A horizon check reads the skyline in the strip of sky the eclipse crosses and
-  draws it upright: the quarter hour either side of totality, with the ground
-  filled in and the Sun's path across it. It reports what the skyline is made
-  of as well as its height, because a block 40 km away is a mountain range and
-  a block 150 m away is a roof. Once read, that skyline replaces the flat
-  horizon in the drawing above.
-
-  Because people take eye protection off during totality, the timing is treated
-  as a correctness problem rather than a display problem. The elements come from
-  a modern ephemeris and the reduction is checked against it: reducing the
-  shipped elements and root-solving the apparent separation of the two discs
-  straight out of DE440s agree to under 40 ms at every contact, at fifteen sites
-  across nine eclipses ([`tools/eclipse-check.py`](tools/eclipse-check.py)).
-  What that accuracy does *not* include is stated in the tool: delta-T, the
-  Earth's rotation years from now, which is worth about a second this decade and
-  a few by the mid-2030s and shifts the whole clock; and the Moon's limb, which
-  is mountains rather than a circle and moves second and third contact a second
-  or two either way. The umbral cone uses the smaller lunar radius the
-  predictions have always used, which makes printed totality about three seconds
-  shorter than the mean limb would give. The horizon check reads the ground
-  under the reader as well as the skyline, so from then on the times are for
-  their altitude rather than for sea level. The page says, next to the clock,
-  that filters come off at the last bead of sunlight and not on a timer.
-
-  It holds no eclipse data or arithmetic of its own: the catalogue, engine and
-  terrain reader are Recon's files
-  ([`eclipse-recon/js/eclipses.js`](eclipse-recon/js/eclipses.js),
-  [`eclipse-recon/js/bessel.js`](eclipse-recon/js/bessel.js),
-  [`eclipse-recon/js/terrain.js`](eclipse-recon/js/terrain.js)), loaded from
-  the neighbouring folder rather than copied, so the two tools cannot disagree.
-  It is on `fetch` for two reasons, each behind its own button: converting a
-  typed place name to coordinates, and reading the terrain. Enter coordinates
-  and skip the horizon check and it opens no socket.
-
-- [Network Inspector](network-inspector/) — shows what the browser discloses to
-  every site before any interaction, from keyboard layout and installed voices
-  to a device fingerprint; breaks the page's own requests into DNS, TCP, TLS
-  and wait time; and measures the connection. An IP lookup, a WebRTC probe, a
-  scan of local listening ports and a sweep of the local network are each
-  behind a button.
-
-Planned: geospatial tools.
-
-### General
-
-Tools that share no domain with the others. The index does not print this
-category, because it holds nothing built.
-
-Planned: odds and ends — webpage to PDF, an invoice photo to structured CSV, a
-slider comparing two image versions, a signature photo to a transparent PNG, a
-passport-photo sheet at exact print dimensions.
-
 ## The index
 
-Each tool lives in its own top-level folder and appears on the index once it is
-built. The section carries the register class (`reg-N`), so a tool takes the
-colour of the category it sits in; the section's band prints that colour as a
-small square, which is why the index needs no legend.
+The homepage ([`index.html`](index.html), [`assets/workshop.js`](assets/workshop.js),
+[`assets/workshop.css`](assets/workshop.css)) renders every tool in rank order
+across the `Useful`, `Niche` and `Curiosities` shelves, with an inline `/` or
+`⌘K` live filter, tier tabs (`All`, `Useful`, `Niche`, `Curiosities`) and a
+top pinned strip backed by `localStorage['workshop-pinned']`.
 
-A card carries the tool's name, one sentence describing it, a pin, and the
-custody rating as
-`<code class="plate-custody" data-custody="…">`. One attribute sets both the
-number of filled squares and the ink, and the key at the foot reads the same
-attribute, so the two cannot disagree.
+Each tile shows the tool's SVG mark, name, short summary, pin toggle, rank
+number (`01`–`23`) and `local` or `fetch` custody label (plus `wip` when under
+construction).
 
 ## Stack
 
@@ -1026,21 +996,14 @@ declares must not change.
    padding belongs to the header and not to `.wrap`. Copy the span whole — the
    rose, the flex, the head and the beam are four elements that turn about two
    points, and `assets/lamp.js` measures the geometry off them.
-5. Add a card to the root [index.html](index.html), inside the `section.area`
-   for the tool's domain. The section carries the register class, so the card
-   does not. Add a `div` in that section's `.plates` with `data-tool`, holding
-   a `.plate.plate-live`: the name in an `h3` wrapped in `a.plate-open`, the
-   pin, and one `.plate-say` sentence. The same sentence is the tool page's
-   lede and its `<meta name="description">`. Remove the tool from that
-   section's planned-tools comment. If no section fits, use `General`, which
-   prints its band for the first time.
-6. Give the card its rating. Copy a `code.plate-custody` from another card and
-   set `data-custody` to the highest rung the tool reaches: a tool that keeps
-   one thing on a server is `store` even if the rest is local. The word and the
-   meter are the whole line; hosts and conditions belong on the tool's own
-   page. The five `<i>` squares are always five, and the attribute decides how
-   many are filled. If the tool uses a rung the key does not print yet, add
-   that rung to the key.
+5. Register the tool in [`assets/workshop.js`](assets/workshop.js) (`ICONS`
+   for its 24×24 SVG icon, and `TOOLS` with `{ slug, name, desc, tier, custody, keywords }`
+   placed at its usefulness rank inside `useful`, `niche` or `curiosities`), and
+   update the static tier counts in [`index.html`](index.html). Keep `desc`
+   identical to the tool's `<meta name="description">` and `.lede`.
+6. Set `custody` to the highest rung the tool reaches (`local` or `fetch`; `store`
+   and `account` are defined in the scale above). Hosts contacted by `fetch`
+   tools must be named on the tool's own page before any request fires.
 
 ## License
 
