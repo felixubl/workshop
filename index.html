@@ -7,553 +7,14 @@
 <meta name="description" content="Small tools that run in your browser.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=5">
 <script src="assets/preprint/js/mode.js"></script>
-<link rel="stylesheet" href="assets/preprint/styles.css">
-<!-- core.css is loaded for the .scrawl annotation. base.css follows it and wins
-   where they overlap. -->
-<link rel="stylesheet" href="assets/preprint/core.css">
-<link rel="stylesheet" href="assets/preprint/controls.css">
-<link rel="stylesheet" href="assets/base.css">
-<link rel="stylesheet" href="assets/site.css">
-<style>
-  .page {
-    min-height: 100vh;
-    display: grid;
-    grid-template-rows: auto auto 1fr auto;
-  }
-
-  /* Page header: one row for the site name, one for the two links. The mode
-     toggle hangs from this element's top edge, so this is the positioned
-     ancestor rather than .page. */
-  .masthead {
-    max-width: var(--pp-page-max);
-    width: 100%;
-    margin: 0 auto;
-    padding: clamp(3rem, 9vh, 5rem) var(--pp-gutter) clamp(1.5rem, 3.5vw, 2.2rem);
-    display: grid;
-    /* Explicit column. An implicit auto column sizes to its widest item
-       instead of the page measure. */
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(0.7rem, 2vw, 1.1rem);
-  }
-  /* The top padding is also the lamp's band. Under 540px the sign takes the
-     whole column and the fixture hangs ABOVE it rather than beside it — see the
-     media query at the foot of assets/site.css — and the band it hangs in is
-     this padding. 9vh is enough of it on anything taller than about 710px and
-     not on a phone held in the hand, so at those widths it takes a floor
-     instead, and the floor is the height of that fixture. Nothing else on the
-     page moves: on a tall screen 9vh already clears the floor. */
-  @media (max-width: 540px) {
-    .masthead {
-      padding-top: clamp(4.5rem, 9vh, 5rem);
-    }
-  }
-  /* Holds the site name. A flex row so a second item can be added later. */
-  .shelf {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem clamp(1rem, 4vw, 2.5rem);
-  }
-
-  /* Second header row: the two site links. No rule above it, because the
-     wordmark has its own border. */
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1.4rem;
-    margin-top: clamp(0.6rem, 2vw, 1rem);
-  }
-  /* Both header links share every size property so they cannot drift apart.
-     Only the background and border weight differ, which marks primary from
-     secondary. 38px rather than the 44px target: this is a strip of addresses,
-     not a row of primary actions. */
-  .home-link,
-  .repo-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 38px;
-    padding: 0 0.75rem;
-    border-radius: var(--pp-radius-md);
-    text-decoration: none;
-    font-family: var(--pp-font-mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: var(--w-track-label);
-  }
-  /* Link back to fubl.org: primary 2px border, ink background. Hover switches
-     the background to plate 3; active moves it 1px down and right. */
-  .home-link {
-    background: var(--pp-edge);
-    border: var(--pp-rule-structure) solid var(--pp-edge);
-    color: var(--pp-paper);
-  }
-  .home-link::before {
-    content: '';
-    width: 0.45rem;
-    height: 0.45rem;
-    background: currentColor;
-    flex: none;
-  }
-  .home-link:hover {
-    background: var(--pp-plate-3);
-    border-color: var(--pp-plate-3);
-    color: #fff;
-  }
-  .home-link:active {
-    transform: var(--w-press);
-  }
-  /* The site name, in a bordered box rotated by --w-tilt. No drop shadow: the
-     corner nails already show it is fixed to the page. */
-  .wordmark {
-    position: relative;
-    /* Room for the corners the rotation pushes out. A 1.5 degree turn on a box
-       this wide lifts each end about 6px past the flat bounding box. */
-    margin: 0.45rem 0;
-    /* Padding leaves a lane for the corner nails. A 7px square rotated 45
-       degrees is 9.9px across, set 7px in. */
-    padding: 0.6rem 1.6rem 0.7rem;
-    background: var(--pp-surface);
-    /* 2px marks the most important panel on the page. */
-    border: var(--pp-rule-structure) solid var(--pp-edge);
-    border-radius: var(--pp-radius-lg);
-    transform: rotate(var(--w-tilt));
-    font-family: var(--pp-font-display);
-    font-weight: var(--pp-weight-display);
-    font-size: clamp(2.1rem, 6.5vw, 3.4rem);
-    line-height: 1;
-    letter-spacing: -0.05em;
-    text-wrap: balance;
-  }
-  /* Four nail heads, one per corner: filled squares rotated 45 degrees, set
-     inside the border rather than on it. */
-  .nails i {
-    position: absolute;
-    width: 7px;
-    height: 7px;
-    background: var(--pp-edge);
-    transform: rotate(45deg);
-  }
-  .nails i:nth-child(1) { top: 6px; left: 7px; }
-  .nails i:nth-child(2) { top: 6px; right: 7px; }
-  .nails i:nth-child(3) { bottom: 6px; left: 7px; }
-  .nails i:nth-child(4) { bottom: 6px; right: 7px; }
-  /* The W is the favicon at another size, and now it is measured against it
-     rather than approximated. The favicon strokes the glyph at 210 units on a
-     2000 upem body and offsets the cast by the same 210, which is 0.105em of
-     each; the wordmark had been carrying a 0.026em edge and a 0.05em cast, so
-     the one letter that is supposed to be the mark was a quarter of the mark's
-     weight and read as a printing fault.
-
-     Two things had to change with it. The cast is a second, STROKED copy rather
-     than a text-shadow, because a shadow follows the fill and the fill is
-     narrower than the pink silhouette — the favicon's comment says so, and the
-     narrow version is what makes it read as a shadow instead of as a second
-     pass through the press. And the letter is given clearance: at the wordmark's
-     -0.05em tracking the edge and the cast both landed on the o, which is what
-     made the whole mark look like an accident. It sets at its own tracking with
-     air either side, the way a stamped initial does. */
-  .wordmark .mark-w {
-    position: relative;
-    margin: 0 0.15em 0 0.05em;
-    letter-spacing: 0;
-    color: var(--w-mark-fill);
-    -webkit-text-stroke: 0.105em var(--w-mark-edge);
-    paint-order: stroke fill;
-  }
-  /* The cast. z-index: -1 puts it under the wordmark's own letters and over the
-     panel they sit on, which works because the panel's rotation makes it a
-     stacking context. */
-  .wordmark .mark-w::before {
-    content: 'W';
-    position: absolute;
-    left: 0.115em;
-    top: 0.115em;
-    z-index: -1;
-    color: var(--pp-plate-3);
-    -webkit-text-stroke: 0.105em var(--pp-plate-3);
-    paint-order: stroke fill;
-  }
-
-  /* The repo link takes the secondary 1px border. Every other property is
-     shared with .home-link, and the two are the same size. */
-  .repo-link {
-    background: transparent;
-    color: var(--pp-ink);
-    border: var(--pp-rule-line) solid var(--pp-line);
-  }
-  .repo-link svg {
-    flex: none;
-  }
-  .repo-link:hover {
-    background: var(--pp-tint);
-    border-color: var(--pp-edge);
-  }
-  .repo-link:active {
-    transform: var(--w-press);
-  }
-  main {
-    max-width: var(--pp-page-max);
-    width: 100%;
-    margin: 0 auto;
-    padding: clamp(1.75rem, 4vw, 2.75rem) var(--pp-gutter) clamp(2.5rem, 6vw, 4rem);
-    display: grid;
-    /* One section per category, then the custody key. The gap between sections
-       is one step of the space scale above the gap inside them. */
-    gap: clamp(2rem, 5vw, 3.25rem);
-    align-content: start;
-  }
-
-  /* Section header: a label and a rule across the remaining width. A category
-     band also prints its register as a 7px square. */
-  .band {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    margin-bottom: var(--pp-space-4);
-  }
-  .band .section-label {
-    margin: 0;
-    color: var(--pp-muted);
-  }
-  .band-rule {
-    flex: 1;
-    height: 0;
-    border-top: var(--pp-rule-hairline) solid var(--pp-hair);
-  }
-  .band-mark {
-    width: 7px;
-    height: 7px;
-    flex: none;
-    background: var(--w-card-ink);
-  }
-  /* Categories, one per domain: Media, Documents, Maths & Code, Sky &
-     Network. A fifth, General, is written out below but not printed, because
-     it holds nothing built. Plates share no baseline: two columns, the right
-     one dropped a step, each plate as tall as its own text. */
-  /* The register: one colour per category. The band prints it as a 7px square,
-     a plate as the colour of its cast. It is declared on the section, so a
-     tool takes the colour of wherever it sits. Plate 2 is Media, plate 1
-     Documents, plate 3 Maths & Code, and the line colour Sky & Network. */
-  .reg-1 { --w-card-ink: var(--pp-plate-1); }
-  .reg-2 { --w-card-ink: var(--pp-plate-2); }
-  .reg-3 { --w-card-ink: var(--pp-plate-3); }
-  .reg-0 { --w-card-ink: var(--pp-line); }
-
-  .plates {
-    display: grid;
-    gap: var(--pp-space-4);
-    align-items: start;
-  }
-
-  /* The Pinned band carries no register square: a shelf is not a category. */
-  .pinned .band .section-label {
-    color: var(--pp-ink);
-  }
-  @media (min-width: 700px) {
-    .plates {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    /* Space for the annotation above the first plate. The annotation is
-       absolutely positioned and adds no height, so the room is made here, in
-       the one category that carries it — asked for by the annotation rather
-       than by a position, since the card it is attached to can move. Once
-       anything is pinned the annotation is hidden and the space goes with it. */
-    main:not(:has(.is-pinned)) .area:has(.scrawl) .plates {
-      margin-top: 2rem;
-    }
-    /* One step of the space scale. It stops two columns of plates reading as a
-       two-row table. Not recomputed when a pin reorders the grid: order moves
-       a plate without moving its offset. */
-    .plates > :nth-child(even) {
-      margin-top: var(--pp-space-4);
-    }
-  }
-  /* A plate holds one line of text, so a wide screen takes three. The middle
-     column is the dropped one. */
-  @media (min-width: 1000px) {
-    .plates {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .plates > :nth-child(even) {
-      margin-top: 0;
-    }
-    .plates > :nth-child(3n + 2) {
-      margin-top: var(--pp-space-4);
-    }
-  }
-
-  .plate {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.3rem 0.5rem;
-    padding: var(--pp-space-3) var(--pp-space-3) var(--pp-space-4);
-    background: var(--pp-surface);
-    border: var(--pp-rule-structure) solid var(--pp-edge);
-    border-radius: var(--pp-radius-lg);
-    color: inherit;
-  }
-  /* The cast: the plate silhouette repeated in the category colour, offset.
-     Hover increases the offset, active reduces it. It takes the colour from
-     the section, so a plate and the rows around it always agree. */
-  .plate-live {
-    box-shadow: 5px 5px 0 var(--w-card-ink);
-    transition: box-shadow var(--pp-dur-state) var(--pp-ease-out);
-  }
-  .plate-live:hover {
-    box-shadow: 8px 8px 0 var(--w-card-ink);
-  }
-  /* Five angles from one token, so the ratio holds if --w-tilt changes. */
-  .plates > :nth-child(1) .plate { transform: rotate(calc(var(--w-tilt-card) * 0.96)); }
-  .plates > :nth-child(2) .plate { transform: rotate(calc(var(--w-tilt-card) * -1.1)); }
-  .plates > :nth-child(3) .plate { transform: rotate(calc(var(--w-tilt-card) * -0.8)); }
-  .plates > :nth-child(4) .plate { transform: rotate(calc(var(--w-tilt-card) * 1.15)); }
-  .plates > :nth-child(5) .plate { transform: rotate(calc(var(--w-tilt-card) * -0.92)); }
-  /* The list runs one angle past the biggest category, so the next tool to be
-     built lands crooked like the rest rather than square. Alternate categories
-     turn the other way, so no two adjacent ones repeat the same layout. */
-  .area:nth-of-type(even) .plates > :nth-child(1) .plate { transform: rotate(calc(var(--w-tilt-card) * -0.85)); }
-  .area:nth-of-type(even) .plates > :nth-child(2) .plate { transform: rotate(calc(var(--w-tilt-card) * 1.05)); }
-
-  /* The tool name is the link, and its ::after covers the whole plate so the
-     full box is clickable. The pin sits above that layer, which is why this is
-     a div wrapping an anchor: HTML does not allow a button inside a link. */
-  .plate-open {
-    grid-column: 1;
-    min-width: 0;
-    text-decoration: none;
-    border-bottom: 0;
-    color: inherit;
-  }
-  .plate-open::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-  }
-  .plate h3 {
-    margin: 0;
-    font-family: var(--pp-font-display);
-    font-weight: var(--pp-weight-head);
-    font-size: var(--pp-size-subhead);
-    letter-spacing: var(--pp-track-head);
-    line-height: 1.15;
-    text-wrap: balance;
-  }
-  /* Micro size, the smallest on the page. The measure is held well short of
-     66ch because two plates sit side by side. */
-  .plate-say {
-    grid-column: 1 / -1;
-    margin: 0;
-    max-width: 60ch;
-    font-size: var(--pp-size-micro);
-    line-height: var(--pp-leading-micro);
-    color: var(--pp-muted);
-    text-wrap: pretty;
-  }
-  /* Custody rating, on every plate including the local ones. Five squares
-     filled from the left, plus one word; the key at the foot defines each
-     rung. One ink at every rung: this is a measurement, not a warning. */
-  .plate-custody {
-    grid-column: 1 / -1;
-    display: flex;
-    /* Baseline alignment rather than centre. The squares carry no text, so
-       flex derives their baseline from the bottom edge and they sit on the
-       line like glyphs. This matters when the line wraps. */
-    align-items: baseline;
-    gap: 0.45rem;
-    justify-self: start;
-    margin-top: 0.05rem;
-    font-family: var(--pp-font-mono);
-    font-size: var(--pp-size-label);
-    letter-spacing: var(--w-track-mono);
-    color: var(--pp-faint);
-  }
-  .plate-tag {
-    grid-column: 1 / -1;
-    justify-self: start;
-    margin-top: 0.3rem;
-  }
-  [data-custody='send'],
-  [data-custody='store'] {
-    color: var(--pp-muted);
-  }
-  [data-custody='account'] {
-    color: var(--pp-ink);
-  }
-
-  /* Five squares, filled from the left. currentColor for both states, so the
-     squares and the word take the same ink. */
-  .custody-meter {
-    display: flex;
-    flex: none;
-    gap: 2px;
-  }
-  .custody-meter i {
-    width: 6px;
-    height: 6px;
-    /* --line rather than --hairline: the same 1px, but this border encloses. */
-    border: var(--pp-rule-line) solid currentColor;
-  }
-  [data-custody='local'] .custody-meter i:nth-child(-n+1),
-  [data-custody='fetch'] .custody-meter i:nth-child(-n+2),
-  [data-custody='send'] .custody-meter i:nth-child(-n+3),
-  [data-custody='store'] .custody-meter i:nth-child(-n+4),
-  [data-custody='account'] .custody-meter i:nth-child(-n+5) {
-    background: currentColor;
-  }
-
-  /* The queue rules were removed with the rows they styled. .queue-list, .q,
-     .q::before and .q-name matched nothing once planned tools left the view.
-     The briefs remain as comments in each category. */
-
-  /* The custody key: five rungs and their definitions, printed once at the
-     foot. A description list, each pair wrapped in a div carrying data-
-     custody, so the key and the plates read the same attribute. Last on the
-     page, where a colophon belongs. */
-  .key-list {
-    display: grid;
-    gap: 0.6rem;
-  }
-  .key-row {
-    display: grid;
-    gap: 0.15rem;
-  }
-  /* Wide layout: the five rows form one grid rather than five. display:
-     contents removes each pair's box, so dt and dd become items of the list
-     and the mark column is measured once against the longest word. Five
-     separate grids would each size their own column and start every definition
-     at a different x. */
-  @media (min-width: 561px) {
-    .key-list {
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 0.55rem 0.9rem;
-      align-items: baseline;
-    }
-    .key-row {
-      display: contents;
-    }
-  }
-  .key-row dt {
-    display: flex;
-    align-items: baseline;
-    gap: 0.45rem;
-    font-family: var(--pp-font-mono);
-    font-size: var(--pp-size-label);
-    letter-spacing: var(--w-track-mono);
-  }
-  /* Definitions keep one ink at every rung. The colour ramp is the mark's job. */
-  .key-row dd {
-    max-width: 60ch;
-    font-size: var(--pp-size-micro);
-    line-height: var(--pp-leading-micro);
-    color: var(--pp-muted);
-    text-wrap: pretty;
-  }
-
-  /* The pin is a 45 degree square, hollow until set. It reads as a mark rather
-     than a control at rest. */
-  .pin {
-    position: relative;
-    z-index: 2;
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    background: transparent;
-    border: 0;
-  }
-  .plate .pin {
-    grid-column: 2;
-    grid-row: 1;
-    margin: -0.25rem -0.25rem 0 0;
-  }
-  /* Only the button's movement. The head's own states are in base.css with the
-     other three. */
-  .pin:active {
-    transform: var(--w-press);
-  }
-  /* A pinned tool leaves its category and sits in the Pinned section at the
-     top. It moves in the DOM rather than by order, because order can only sort
-     within one container and the whole complaint about the old arrangement was
-     that promoting a card promoted the entire category around it. Moving the
-     card means its angle comes from where it now sits, which is what the
-     Pinned section wants: it is a shelf, not a copy of a category. */
-
-  /* Hand annotation pointing at the pin, which explains nothing about itself.
-     The system owns the arrangement; this file sets the arrow, where it points
-     from, and the tilt. Anchored to the first plate's wrapper rather than the
-     plate, so it does not inherit the plate's rotation. */
-  .plates > div {
-    position: relative;
-  }
-  .plates > div:first-child .scrawl {
-    right: 0.9rem;
-    /* Above the plate. A plate is opaque and comes later in the DOM, so at
-       auto the annotation was painted over. */
-    z-index: 3;
-    font-size: 0.95rem;
-    /* Drawn in text ink rather than grey, and in one ink for both the words
-       and the arrow. */
-    color: var(--pp-plate-2-text);
-    transform: rotate(var(--w-tilt));
-  }
-  /* Only the arrow crosses onto the plate; the words stay off it. The system
-     positions the two independently, so translating the svg moves the arrow
-     alone. */
-  .scrawl svg {
-    translate: 0 1.15rem;
-  }
-  @media (max-width: 700px) {
-    /* One column, so the plates lose their offsets and the space the
-       annotation needs is gone. It is hidden rather than squeezed, and the pin
-       still works without it. */
-    .scrawl {
-      display: none;
-    }
-  }
-  /* Hidden once anything is pinned. The annotation teaches the pin, and order
-     moves a pinned plate into a row where its space does not exist. */
-  main:has(.is-pinned) .scrawl {
-    display: none;
-  }
-
-  /* One line. The closing rule is the same hairline the header opens with. */
-  footer {
-    max-width: var(--pp-page-max);
-    width: 100%;
-    margin: 0 auto;
-    padding: 1.5rem var(--pp-gutter) 2.5rem;
-  }
-  /* A name rather than an address, so it is cased like a name. Mono at the
-     label size, matching the page's other micro-labels. */
-  .copyright {
-    display: block;
-    padding-top: 0.9rem;
-    border-top: var(--pp-rule-line) solid var(--pp-line);
-    font-family: var(--pp-font-mono);
-    font-size: var(--pp-size-label);
-    letter-spacing: var(--w-track-label);
-    color: var(--pp-faint);
-  }
-
-</style>
+<link rel="stylesheet" href="assets/preprint/tokens/fonts.css">
+<link rel="stylesheet" href="assets/workshop.css">
 </head>
 <body>
-<div class="page">
+<div class="shop">
 
-  <header class="masthead">
-    <!-- The ceiling lamp, drawn in assets/site.css and swung by
-       assets/lamp.js. The span is the fixture and hangs behind the page; the
-       button is the switch and sits over the shade, and swings with it. The
-       rose is the only part fixed to the ceiling: the flex turns under it, and
-       the head — the shade and the light it throws — turns again where the flex
-       ends, because a weight on a cord arrives after the cord does. -->
+  <header class="wall">
+    <!-- The swinging, flickering enamel workshop lamp (assets/lamp.js) -->
     <span class="lamp" aria-hidden="true">
       <span class="lamp__hang">
         <span class="lamp__flex"></span>
@@ -583,465 +44,124 @@
     </span>
     <button class="lamp-switch" type="button" data-mode-toggle aria-label="Switch colour mode"></button>
 
-    <div class="shelf">
-      <h1 class="wordmark">Felix' <span class="mark-w">W</span>orkshop<span class="nails" aria-hidden="true"><i></i><i></i><i></i><i></i></span></h1>
+    <div class="wall__inner">
+      <h1 class="shop-title">Felix' Workshop</h1>
+      <div class="shop-meta">
+        <span>Small tools that run in your browser.</span>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <nav class="shop-links" aria-label="Site links">
+          <a href="https://fubl.org">fubl.org</a>
+          <a href="https://github.com/felixubl/workshop" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </div>
     </div>
-
-    <nav class="bar">
-      <a class="home-link" href="https://fubl.org">fubl.org</a>
-      <a class="repo-link" href="https://github.com/felixubl/workshop" target="_blank" rel="noopener">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.42c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.4-3.88-1.4-.53-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.18-1.49 3.14-1.18 3.14-1.18.63 1.59.24 2.76.12 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.42.36.79 1.06.79 2.14v3.17c0 .3.2.66.8.55A11.5 11.5 0 0 0 12 .5z"></path></svg>
-          felixubl/workshop
-        </a>
-    </nav>
   </header>
 
-  <div class="spine"></div>
+  <main class="workspace">
 
-  <main>
-
-    <!-- Pinned tools. Empty and hidden until somebody pins one, at which point
-       assets/favourites.js moves that card here and back again when it is
-       unpinned. A card brings its register class with it, so a plate keeps the
-       colour of the category it came from wherever it is sitting. -->
-    <section class="pinned" id="pinned" hidden>
-      <div class="band">
-        <p class="section-label">Pinned</p>
-        <span class="band-rule" aria-hidden="true"></span>
-      </div>
-      <div class="plates" id="pinnedPlates"></div>
+    <!-- Pinned strip: hidden completely when nothing is pinned -->
+    <section class="pinned-strip" id="pinnedStrip" aria-label="Pinned tools" hidden>
+      <div class="pinned-strip__head">Pinned</div>
+      <div class="pinned-strip__rail" id="pegRail"></div>
     </section>
 
-    <!-- Categories. Each holds the built tools of one domain as plates; the
-       planned ones are listed in a comment inside the section. -->
+    <div class="cabinet">
 
-    <!-- Media. Raster and vector images, type, colour, audio and video. -->
-    <section class="area reg-2">
+      <!-- Left sidebar: quick launcher + sleek drawer tabs -->
+      <aside class="sidebar" aria-label="Tool categories">
+        <button class="launcher-trigger" type="button" id="launcherOpen" aria-haspopup="dialog" aria-controls="launcherModal">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5"></circle>
+            <path d="M10.5 10.5L14 14"></path>
+          </svg>
+          <span class="launcher-trigger__text">Search…</span>
+          <kbd class="kbd" id="launcherKbd">⌘K</kbd>
+        </button>
 
-      <div class="band">
-        <span class="band-mark" aria-hidden="true"></span>
-        <p class="section-label">Media</p>
-        <span class="band-rule" aria-hidden="true"></span>
-      </div>
+        <div class="drawers" role="tablist" aria-label="Workshop drawers">
+          <button class="drawer-btn drawer-btn--media" type="button" role="tab" aria-selected="true" data-drawer-tab="media">
+            <span class="drawer-btn__dot" aria-hidden="true"></span>
+            <span class="drawer-btn__title">Media</span>
+            <span class="drawer-btn__count">10</span>
+          </button>
 
-      <div class="plates">
+          <button class="drawer-btn drawer-btn--documents" type="button" role="tab" aria-selected="false" data-drawer-tab="documents">
+            <span class="drawer-btn__dot" aria-hidden="true"></span>
+            <span class="drawer-btn__title">Documents</span>
+            <span class="drawer-btn__count">3</span>
+          </button>
 
-        <div data-tool="draw-svg">
-          <!-- Points at this plate's pin. aria-hidden rather than a label: the
-             pin has its own accessible name, and a description of an arrow is
-             no use on a screen reader. -->
-          <span class="scrawl scrawl--beside" aria-hidden="true">
-            <span class="scrawl__t">pin one to keep it on top</span>
-            <!-- Round caps and a 1.6 stroke, taken from the system's annotation
-               arrow rather than the icon set. It ends heading almost straight
-               down, so it crosses the plate border at close to a right angle
-               and stops short of the pin. -->
-            <svg width="34" height="30" viewBox="0 0 34 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2c12 2 16 10 18.5 23M20.5 25 16 18.5M20.5 25 25.5 19"></path></svg>
-          </span>
-          <div class="plate plate-live">
-            <a class="plate-open" href="draw-svg/"><h3>Pixel Art Editor</h3></a>
-            <button class="pin" type="button" data-pin="draw-svg" aria-label="Pin Pixel Art Editor"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Draw pixel art and save it as SVG.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
+          <button class="drawer-btn drawer-btn--maths" type="button" role="tab" aria-selected="false" data-drawer-tab="maths">
+            <span class="drawer-btn__dot" aria-hidden="true"></span>
+            <span class="drawer-btn__title">Maths &amp; Code</span>
+            <span class="drawer-btn__count">5</span>
+          </button>
+
+          <button class="drawer-btn drawer-btn--sky" type="button" role="tab" aria-selected="false" data-drawer-tab="sky">
+            <span class="drawer-btn__dot" aria-hidden="true"></span>
+            <span class="drawer-btn__title">Sky &amp; Network</span>
+            <span class="drawer-btn__count">4</span>
+          </button>
+
+          <div class="drawer-divider" aria-hidden="true"></div>
+
+          <button class="drawer-btn drawer-btn--all" type="button" role="tab" aria-selected="false" data-drawer-tab="all">
+            <span class="drawer-btn__dot" aria-hidden="true"></span>
+            <span class="drawer-btn__title">All tools</span>
+            <span class="drawer-btn__count">22</span>
+          </button>
         </div>
+      </aside>
 
-        <div data-tool="metadata-cleaner">
-          <div class="plate plate-live">
-            <a class="plate-open" href="metadata-cleaner/"><h3>Metadata Cleaner</h3></a>
-            <button class="pin" type="button" data-pin="metadata-cleaner" aria-label="Pin Metadata Cleaner"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">See and remove hidden data in photos, like GPS location.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
+      <!-- Right stage: active drawer contents -->
+      <section class="tray" id="drawerTray" role="tabpanel" aria-live="polite">
+        <noscript>
+          <p>JavaScript is needed to open the interactive tool drawers.</p>
+        </noscript>
+      </section>
 
-        <div data-tool="chiptune-tracker">
-          <div class="plate plate-live">
-            <a class="plate-open" href="chiptune-tracker/"><h3>Chiptune Tracker</h3></a>
-            <button class="pin" type="button" data-pin="chiptune-tracker" aria-label="Pin Chiptune Tracker"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Write music for the NES sound chip and save it as WAV.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
+    </div>
 
-        <div data-tool="fourier-bench">
-          <div class="plate plate-live">
-            <a class="plate-open" href="fourier-bench/"><h3>Sound Spectrum</h3></a>
-            <button class="pin" type="button" data-pin="fourier-bench" aria-label="Pin Sound Spectrum"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Split a sound into sine waves and rebuild it.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-        <div data-tool="overprint">
-          <div class="plate plate-live">
-            <a class="plate-open" href="overprint/"><h3>Overprint</h3></a>
-            <button class="pin" type="button" data-pin="overprint" aria-label="Pin Overprint"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Overlap coloured shapes and see how their colours mix.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-        <div data-tool="morse-key">
-          <div class="plate plate-live">
-            <a class="plate-open" href="morse-key/"><h3>Morse Key</h3></a>
-            <button class="pin" type="button" data-pin="morse-key" aria-label="Pin Morse Key"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Tap morse code on the space bar and see it decoded.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-        <div data-tool="morse-bench">
-          <div class="plate plate-live">
-            <a class="plate-open" href="morse-bench/"><h3>Morse Speed Test</h3></a>
-            <button class="pin" type="button" data-pin="morse-bench" aria-label="Pin Morse Speed Test"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Test how fast you send morse code.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-        <div data-tool="portrait">
-          <div class="plate plate-live">
-            <a class="plate-open" href="portrait/"><h3>Portrait</h3></a>
-            <button class="pin" type="button" data-pin="portrait" aria-label="Pin Portrait"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Turn a photo of a face into a black and white image.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-        <div data-tool="fourier-atelier">
-          <div class="plate plate-live">
-            <a class="plate-open" href="fourier-atelier/"><h3>Fourier Drawing</h3></a>
-            <button class="pin" type="button" data-pin="fourier-atelier" aria-label="Pin Fourier Drawing"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Draw an SVG with a chain of rotating circles.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-        <div data-tool="room-planner">
-          <div class="plate plate-live">
-            <a class="plate-open" href="room-planner/"><h3>Room Planner</h3></a>
-            <button class="pin" type="button" data-pin="room-planner" aria-label="Pin Room Planner"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Draw a floor plan and place furniture to scale.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Planned for this category, kept in the file and out of the view.
-           Each name is followed by the brief for building it.
-
-           Image Toolkit
-           Convert between PNG/JPEG/WebP/AVIF/HEIC, remove backgrounds, resize or pad
-           without distorting, batch-rename, and generate favicons, app-icon sets,
-           and social-media sizes from one source image. Also home to the pixel
-           randomizer: every color gets swapped for a new, unrelated random one,
-           consistently, so identical pixels always match but neighbors can end up
-           worlds apart.
-
-           SVG Toolkit
-           Upload an existing SVG to keep editing it in the Pixel Art Editor, or
-           reach for the deeper tools here: optimize and simplify paths, replace
-           colors, convert strokes and text to paths, normalize the viewBox, and
-           build sprites from a folder of icons. The flagship: &quot;Fix my
-           SVG,&quot; which auto-resolves clipping, missing viewBoxes, and oversized
-           canvases in one pass.
-
-           Font Tools
-           Convert TTF/OTF to WOFF2, preview every glyph, detect missing characters,
-           subset a font down to the characters you actually use, and generate a
-           ready-to-paste @font-face block.
-
-           Color & Design Tools
-           Convert between HEX/RGB/HSL/OKLCH, check and auto-repair contrast, extract
-           a palette from an image, build tint/shade scales, and preview a palette
-           under different types of color-vision deficiency.
-
-           Audio Toolkit
-           Convert between MP3/WAV/M4A/OGG, trim, join, and normalize volume, remove
-           silence, extract audio from video, and compress to a target file size.
-           Also generates waveform images and strips audio metadata.
-
-           Video Toolkit
-           Trim without re-encoding, strip audio, extract a frame, convert to and
-           from GIF, compress to a target size, and fix aspect ratio or orientation.
-           Plus subtitle conversion and timing shifts, and loop/boomerang clip
-           generation.
-      -->
-    </section>
-
-    <!-- Documents. Tools whose output is a document or a printed sheet. The
-       bingo generator is filed here rather than under computation, because the
-       artefact is the deliverable. -->
-    <section class="area reg-1">
-
-      <div class="band">
-        <span class="band-mark" aria-hidden="true"></span>
-        <p class="section-label">Documents</p>
-        <span class="band-rule" aria-hidden="true"></span>
-      </div>
-
-      <div class="plates">
-
-        <div data-tool="pdf-toolkit">
-          <div class="plate plate-live">
-            <a class="plate-open" href="pdf-toolkit/"><h3>PDF Toolkit</h3></a>
-            <button class="pin" type="button" data-pin="pdf-toolkit" aria-label="Pin PDF Toolkit"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Merge, split, reorder, rotate and redact PDF pages.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-        <div data-tool="bingo-cards">
-          <div class="plate plate-live">
-            <a class="plate-open" href="bingo-cards/"><h3>Bingo Cards</h3></a>
-            <button class="pin" type="button" data-pin="bingo-cards" aria-label="Pin Bingo Cards"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Print bingo cards from your own list of words.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-        <div data-tool="route-sheet">
-          <div class="plate plate-live">
-            <a class="plate-open" href="route-sheet/"><h3>Route Sheet</h3></a>
-            <button class="pin" type="button" data-pin="route-sheet" aria-label="Pin Route Sheet"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Turn a GPX file or map link into a printable route.</p>
-            <code class="plate-custody" data-custody="fetch"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>fetch</code>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Planned for this category, kept in the file and out of the view.
-           Each name is followed by the brief for building it.
-
-           QR Code & Barcodes
-           Generate QR codes styled to match this site instead of plain black
-           squares, still verified to scan cleanly, plus Wi-Fi, contact-card, and
-           calendar-event QR codes, barcode generation and reading, and batch
-           generation from a CSV for print-ready label sheets.
-
-           Text & Document Utilities
-           Clean up pasted text: dedupe and sort lines, fix smart quotes and
-           invisible Unicode characters, diff two files, and convert between
-           Markdown, HTML, and plain text. Also formats and minifies JSON, YAML, CSS,
-           and SQL, and counts tokens for common AI models.
-
-           Email Tools
-           View EML files and their attachments, inspect headers with a
-           plain-language SPF/DKIM/DMARC explanation, preview HTML emails at
-           different widths, and strip tracking pixels from saved HTML.
-      -->
-    </section>
-
-    <!-- Maths & Code. Numbers, words as data, and code. -->
-    <section class="area reg-3">
-
-      <div class="band">
-        <span class="band-mark" aria-hidden="true"></span>
-        <p class="section-label">Maths &amp; Code</p>
-        <span class="band-rule" aria-hidden="true"></span>
-      </div>
-
-      <div class="plates">
-
-        <div data-tool="random-numbers">
-          <div class="plate plate-live">
-            <a class="plate-open" href="random-numbers/"><h3>Random Numbers</h3></a>
-            <button class="pin" type="button" data-pin="random-numbers" aria-label="Pin Random Numbers"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Generate random numbers from 11 distributions.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-        <div data-tool="abecedarian">
-          <div class="plate plate-live">
-            <a class="plate-open" href="abecedarian/"><h3>Abecedarian Distance</h3></a>
-            <button class="pin" type="button" data-pin="abecedarian" aria-label="Pin Abecedarian Distance"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Count the alphabet swaps that put a word in alphabetical order.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-        <div data-tool="neuron-bench">
-          <div class="plate plate-live">
-            <a class="plate-open" href="neuron-bench/"><h3>Neural Network</h3></a>
-            <button class="pin" type="button" data-pin="neuron-bench" aria-label="Pin Neural Network"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Build and train a small neural network.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-        <div data-tool="expression-problem">
-          <div class="plate plate-live">
-            <a class="plate-open" href="expression-problem/"><h3>Expression Problem</h3></a>
-            <button class="pin" type="button" data-pin="expression-problem" aria-label="Pin Expression Problem"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Compare how objects and functions organise the same code.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-        <div data-tool="odometer">
-          <div class="plate plate-live">
-            <a class="plate-open" href="odometer/"><h3>Odometer</h3></a>
-            <button class="pin" type="button" data-pin="odometer" aria-label="Pin Odometer"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Count in any base from 2 to 16.</p>
-            <code class="plate-custody" data-custody="local"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</code>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Planned for this category, kept in the file and out of the view.
-           Each name is followed by the brief for building it.
-
-           CSV & Spreadsheet Toolkit
-           &quot;Fix this CSV&quot; detects encoding, delimiter, and broken rows
-           automatically, plus merge, split, dedupe, and diff CSV files, convert to
-           and from XLSX and JSON, reshape wide/long data, and pull a random sample
-           of rows.
-
-           Developer Tools
-           JSON/JWT/Base64/URL formatting and decoding, UUID and hash generation, a
-           regex tester, cron explainer, and converters for cURL, TypeScript types,
-           and Zod schemas &mdash; the everyday grab-bag of things a browser tab full
-           of separate sites usually handles.
-
-           Archive & File Tools
-           Zip and unzip files entirely in-browser, strip macOS junk files from an
-           archive, find duplicates by hash, generate and verify checksums, and
-           sanitize or bulk- rename a folder of filenames.
-
-           Calendar & Date Tools
-           View and convert ICS files, merge calendars, shift event times, fix
-           timezone mistakes, and generate a recurring-event ICS from a
-           plain-language rule.
-
-           State Bench
-           The second panel the Expression Problem page did not build, and the
-           other half of what objects and functions differ about. A small machine
-           the reader steps: the object side rewrites one box in place, the value
-           side produces a new box each step and leaves the whole chain on
-           screen. Drag the tick backwards and one side simply shows you where it
-           was while the other cannot. Immutability, time travel and "where did
-           the old value go" as a picture rather than a paragraph.
-
-           The Same Box
-           The third panel. Build one counter twice — a class, and a function
-           returning a record of closures — and watch them collapse into the same
-           runtime shape: some captured data, and some functions that can see it.
-           An object is a closure wearing a hat; a closure is an object with one
-           method. Worth doing only if it can be shown rather than asserted, the
-           way the grid is.
-      -->
-    </section>
-
-    <!-- Sky & Network. Tools that measure something outside the browser:
-       terrain, sky, and the connection itself. Every rung above local is in
-       this category. -->
-    <section class="area reg-0">
-
-      <div class="band">
-        <span class="band-mark" aria-hidden="true"></span>
-        <p class="section-label">Sky &amp; Network</p>
-        <span class="band-rule" aria-hidden="true"></span>
-      </div>
-
-      <div class="plates">
-
-        <div data-tool="star-chart">
-          <div class="plate plate-live">
-            <a class="plate-open" href="star-chart/"><h3>Star Chart</h3></a>
-            <button class="pin" type="button" data-pin="star-chart" aria-label="Pin Star Chart"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">See the sky for any place and time.</p>
-            <code class="plate-custody" data-custody="fetch"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>fetch</code>
-          </div>
-        </div>
-
-        <div data-tool="eclipse-recon">
-          <div class="plate plate-live">
-            <a class="plate-open" href="eclipse-recon/"><h3>Eclipse Planner</h3></a>
-            <button class="pin" type="button" data-pin="eclipse-recon" aria-label="Pin Eclipse Planner"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Plan where to watch a total solar eclipse.</p>
-            <code class="plate-custody" data-custody="fetch"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>fetch</code>
-            <span class="tag tag--provisional plate-tag">under construction</span>
-          </div>
-        </div>
-
-        <div data-tool="eclipse-countdown">
-          <div class="plate plate-live">
-            <a class="plate-open" href="eclipse-countdown/"><h3>Eclipse Countdown</h3></a>
-            <button class="pin" type="button" data-pin="eclipse-countdown" aria-label="Pin Eclipse Countdown"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">Count down to the next solar eclipse at your location.</p>
-            <code class="plate-custody" data-custody="fetch"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>fetch</code>
-          </div>
-        </div>
-
-        <div data-tool="network-inspector">
-          <div class="plate plate-live">
-            <a class="plate-open" href="network-inspector/"><h3>Network Inspector</h3></a>
-            <button class="pin" type="button" data-pin="network-inspector" aria-label="Pin Network Inspector"><span class="pin-head" aria-hidden="true"></span></button>
-            <p class="plate-say">See what your browser reveals to every website.</p>
-            <code class="plate-custody" data-custody="fetch"><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>fetch</code>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Planned for this category, kept in the file and out of the view.
-           Each name is followed by the brief for building it.
-
-           Geospatial Tools
-           Convert between GPX, KML, and GeoJSON, extract or remove GPS data from
-           photos, calculate distances, and simplify or merge GPX tracks.
-      -->
-    </section>
-
-    <!-- ── General ────────────────────────────────────────────────────────
-         Not printed. It holds one planned tool and nothing built, so its band
-         would stand over an empty space. It returns when something lands in it.
-
-         Odds & Ends
-           The stuff that doesn't fit a category: webpage-to-PDF, an invoice photo to
-           structured CSV, a slider to compare two image versions, a signature photo
-           to a transparent PNG/SVG, and a passport-photo sheet at exact print
-           dimensions.
+    <!-- Planned roadmap kept in the file and out of the view.
+         Media: Image Toolkit, SVG Toolkit, Font Tools, Color & Design Tools,
+                Audio Toolkit, Video Toolkit
+         Documents: QR Code & Barcodes, Text & Document Utilities, Email Tools
+         Maths & Code: CSV & Spreadsheet Toolkit, Developer Tools, Archive & File Tools,
+                       Calendar & Date Tools, State Bench, The Same Box
+         Sky & Network: Geospatial Tools
+         General: Odds & Ends
     -->
-
-    <!-- The custody key. It prints only the rungs a tool uses; README.md
-       defines all five. -->
-    <section class="key">
-
-      <div class="band">
-        <p class="section-label">Privacy</p>
-        <span class="band-rule" aria-hidden="true"></span>
-      </div>
-
-      <dl class="key-list">
-
-        <div class="key-row" data-custody="local">
-          <dt><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>local</dt>
-          <dd>Nothing leaves your device.</dd>
-        </div>
-
-        <div class="key-row" data-custody="fetch">
-          <dt><span class="custody-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>fetch</dt>
-          <dd>Loads public data from another site. That site sees your IP address.</dd>
-        </div>
-
-      </dl>
-
-    </section>
   </main>
 
-  <footer>
-    <code class="copyright">© 2026 Felix Ubl</code>
+  <footer class="shop-foot">
+    <div class="shop-foot__inner">
+      <span>© 2026 Felix Ubl</span>
+      <span>local: runs on your device · fetch: reads public data</span>
+    </div>
   </footer>
 
 </div>
-<script src="assets/preprint/js/controls.js"></script>
+
+<!-- Quick-Launcher modal (Cmd+K or /) -->
+<div class="palette-backdrop" id="launcherModal" role="dialog" aria-modal="true" aria-label="Search workshop tools" hidden>
+  <div class="palette-dialog">
+    <div class="palette-input-row">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.5"></circle>
+        <path d="M10.5 10.5L14 14"></path>
+      </svg>
+      <input class="palette-input" id="launcherInput" type="text" placeholder="Search tools, formats, or topics…" autocomplete="off" spellcheck="false" aria-label="Search workshop tools">
+      <kbd class="kbd">ESC</kbd>
+    </div>
+    <div class="palette-results" id="launcherResults" role="listbox" aria-label="Matching tools"></div>
+    <div class="palette-foot">
+      <span>↑↓ navigate · ↵ open · esc close</span>
+      <span id="launcherSummary">22 tools</span>
+    </div>
+  </div>
+</div>
+
 <script src="assets/lamp.js"></script>
-<script src="assets/favourites.js"></script>
+<script src="assets/workshop.js"></script>
 </body>
 </html>
