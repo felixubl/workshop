@@ -22,7 +22,7 @@ would make both harder to read. It appears as five squares filled from the
 left plus one word. The key at the foot of the index defines the rungs in use;
 a card carries the rating and nothing more.
 
-No tool is above `fetch` today: seventeen never open a socket, five read public
+No tool is above `fetch` today: eighteen never open a socket, five read public
 data and keep nothing. `store` and `account` are defined ahead of the tools
 that will need them.
 
@@ -761,6 +761,15 @@ figure or another file rather than a rendering.
   tooth moving one digit would run into a tooth of its neighbour's full row. A
   real counter solves that with a small transfer wheel behind the frame at that
   one spot, and the page says so rather than drawing the impossible version.
+
+- [Bridge Days](bridge-days/) — find long weekends, bridge days (*Fenstertage*)
+  and multi-day vacation stretches for a chosen year without leaving the
+  browser. Public holidays are computed directly from calendar rules and
+  Gregorian Easter (Austrian national holidays with optional *Landesfeiertage*
+  per Bundesland, plus Germany and Switzerland), alongside Austrian school
+  holidays by Bundesland so every break flags whether it overlaps a school
+  break or sits outside them. Select breaks to build a leave plan on the
+  twelve-month calendar and export the chosen dates as an `.ics` file.
 
 Planned: CSV and spreadsheet toolkit, developer tools, archive and file tools,
 calendar and date tools.

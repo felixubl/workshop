@@ -144,6 +144,14 @@
       '<path d="M5.7 10.5v3M12 10.5v3" stroke-linecap="round"/>' +
       '<rect x="17.3" y="9.8" width="2.2" height="4.4" fill="var(--drawer-color)" stroke="none"/></svg>',
 
+    "bridge-days":
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">' +
+      '<rect x="3" y="5" width="18" height="16" rx="1"/>' +
+      '<path d="M3 10h18M8 3v3M16 3v3"/>' +
+      '<rect x="6" y="13.5" width="3.2" height="3.2" fill="currentColor" stroke="none"/>' +
+      '<rect x="10.4" y="13.5" width="3.2" height="3.2" fill="var(--drawer-color)" stroke="none"/>' +
+      '<rect x="14.8" y="13.5" width="3.2" height="3.2" fill="currentColor" stroke="none"/></svg>',
+
     "star-chart":
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round">' +
       '<path d="M12 2.5v19M2.5 12h19M6.5 6.5l11 11M17.5 6.5l-11 11"/>' +
@@ -187,6 +195,7 @@
     { slug: "neuron-bench", name: "Neural Network", desc: "Build and train a small neural network.", drawer: "maths", custody: "local", keywords: "mlp machine learning ai perceptron xor training csv neuron" },
     { slug: "expression-problem", name: "Expression Problem", desc: "Compare how objects and functions organise the same code.", drawer: "maths", custody: "local", keywords: "oop fp python dispatch programming architecture objects functions" },
     { slug: "odometer", name: "Odometer", desc: "Count in any base from 2 to 16.", drawer: "maths", custody: "local", keywords: "binary hex octal decimal radix counter numbers base reels" },
+    { slug: "bridge-days", name: "Bridge Days", desc: "Find long weekends, bridge days and vacation stretches for any year.", drawer: "maths", custody: "local", keywords: "vacation holiday fenstertag pto leave calendar austria germany switzerland school holidays long weekend" },
 
     { slug: "star-chart", name: "Star Chart", desc: "See the sky for any place and time.", drawer: "sky", custody: "fetch", keywords: "astronomy constellations planets moon stars night sky" },
     { slug: "eclipse-recon", name: "Eclipse Planner", desc: "Plan where to watch a total solar eclipse.", drawer: "sky", custody: "fetch", wip: true, keywords: "sun moon totality map weather terrain shadow solar eclipse" },
