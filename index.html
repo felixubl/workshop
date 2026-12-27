@@ -7,14 +7,18 @@
 <meta name="description" content="Small tools that run in your browser.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=5">
 <script src="assets/preprint/js/mode.js"></script>
-<link rel="stylesheet" href="assets/preprint/tokens/fonts.css">
+<link rel="stylesheet" href="assets/preprint/styles.css">
+<link rel="stylesheet" href="assets/preprint/core.css">
+<link rel="stylesheet" href="assets/preprint/controls.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/workshop.css">
 </head>
 <body>
-<div class="shop">
+<div class="page">
 
-  <header class="wall">
-    <!-- The swinging, flickering enamel workshop lamp (assets/lamp.js) -->
+  <header class="masthead">
+    <!-- The swinging, flickering enamel ceiling lamp (assets/site.css + assets/lamp.js) -->
     <span class="lamp" aria-hidden="true">
       <span class="lamp__hang">
         <span class="lamp__flex"></span>
@@ -44,24 +48,32 @@
     </span>
     <button class="lamp-switch" type="button" data-mode-toggle aria-label="Switch colour mode"></button>
 
-    <div class="wall__inner">
-      <h1 class="shop-title">Felix' Workshop</h1>
-      <div class="shop-meta">
-        <span>Small tools that run in your browser.</span>
-        <span class="dot-sep" aria-hidden="true">·</span>
-        <nav class="shop-links" aria-label="Site links">
-          <a href="https://fubl.org">fubl.org</a>
-          <a href="https://github.com/felixubl/workshop" target="_blank" rel="noopener">GitHub</a>
-        </nav>
-      </div>
+    <div class="shelf">
+      <h1 class="wordmark">Felix' <span class="mark-w">W</span>orkshop<span class="nails" aria-hidden="true"><i></i><i></i><i></i><i></i></span></h1>
+    </div>
+
+    <div class="bar">
+      <p class="shop-lede">Small tools that run in your browser.</p>
+      <nav class="bar-links" aria-label="Site links">
+        <a class="home-link" href="https://fubl.org">fubl.org</a>
+        <a class="repo-link" href="https://github.com/felixubl/workshop" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.42c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.4-3.88-1.4-.53-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.18-1.49 3.14-1.18 3.14-1.18.63 1.59.24 2.76.12 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.26 5.69.42.36.79 1.06.79 2.14v3.17c0 .3.2.66.8.55A11.5 11.5 0 0 0 12 .5z"></path></svg>
+          felixubl/workshop
+        </a>
+      </nav>
     </div>
   </header>
 
-  <main class="workspace">
+  <div class="spine"></div>
+
+  <main class="workbench">
 
     <!-- Pinned strip: hidden completely when nothing is pinned -->
     <section class="pinned-strip" id="pinnedStrip" aria-label="Pinned tools" hidden>
-      <div class="pinned-strip__head">Pinned</div>
+      <div class="band">
+        <p class="section-label">Pinned</p>
+        <span class="band-rule" aria-hidden="true"></span>
+      </div>
       <div class="pinned-strip__rail" id="pegRail"></div>
     </section>
 
@@ -71,40 +83,17 @@
           <circle cx="7" cy="7" r="4.5"></circle>
           <path d="M10.5 10.5L14 14"></path>
         </svg>
-        <input class="search-box__input" id="searchInput" type="search" placeholder="Filter…" autocomplete="off" spellcheck="false" aria-label="Filter tools">
+        <input class="search-box__input" id="searchInput" type="search" placeholder="Filter tools…" autocomplete="off" spellcheck="false" aria-label="Filter tools">
         <button class="search-box__clear" id="searchClear" type="button" aria-label="Clear filter" hidden>×</button>
         <kbd class="kbd" id="searchKbd">/</kbd>
       </div>
 
-      <div class="tier-tabs" role="tablist" aria-label="Filter by usefulness">
-        <button class="tier-btn tier-btn--all" type="button" role="tab" aria-selected="true" data-tier-tab="all">
-          <span class="tier-btn__title">All</span>
-          <span class="tier-btn__count">23</span>
-        </button>
-
-        <button class="tier-btn tier-btn--useful" type="button" role="tab" aria-selected="false" data-tier-tab="useful">
-          <span class="tier-btn__dot" aria-hidden="true"></span>
-          <span class="tier-btn__title">Useful</span>
-          <span class="tier-btn__count">8</span>
-        </button>
-
-        <button class="tier-btn tier-btn--niche" type="button" role="tab" aria-selected="false" data-tier-tab="niche">
-          <span class="tier-btn__dot" aria-hidden="true"></span>
-          <span class="tier-btn__title">Niche</span>
-          <span class="tier-btn__count">7</span>
-        </button>
-
-        <button class="tier-btn tier-btn--curiosities" type="button" role="tab" aria-selected="false" data-tier-tab="curiosities">
-          <span class="tier-btn__dot" aria-hidden="true"></span>
-          <span class="tier-btn__title">Curiosities</span>
-          <span class="tier-btn__count">8</span>
-        </button>
-      </div>
+      <div class="tag-tabs" id="tagTabs" role="tablist" aria-label="Filter by topic"></div>
     </div>
 
-    <section class="shelves" id="toolShelves" aria-live="polite">
+    <section class="wall-stage" id="toolWall" aria-live="polite">
       <noscript>
-        <p>JavaScript is needed to display the interactive tool index.</p>
+        <p class="note">JavaScript is needed to filter the workshop tool wall.</p>
       </noscript>
     </section>
 
@@ -116,14 +105,16 @@
 
   <footer class="shop-foot">
     <div class="shop-foot__inner">
-      <span>© 2026 Felix Ubl</span>
-      <span>local: on device · fetch: reads public data</span>
+      <code class="copyright">© 2026 Felix Ubl</code>
+      <span class="foot-meta">local: on device · fetch: reads public data · anonymous visit &amp; use counts</span>
     </div>
   </footer>
 
 </div>
 
+<script src="assets/preprint/js/controls.js"></script>
 <script src="assets/lamp.js"></script>
 <script src="assets/workshop.js"></script>
+<script src="assets/track.js"></script>
 </body>
 </html>
