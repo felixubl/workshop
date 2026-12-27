@@ -15,62 +15,20 @@ input[type='number'].field {
   min-width: 10.5rem;
 }
 
-/* ── SUMMARY STRIP ──────────────────────────────────────────────────────── */
-.stats-bar {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(230px, 1.45fr);
-  border: var(--pp-rule-line) solid var(--pp-line);
-  border-radius: var(--pp-radius-lg);
-  background: var(--pp-surface);
-  margin-bottom: var(--pp-space-5);
+/* ── BRIDGE DAYS & LONG WEEKENDS ────────────────────────────────────────── */
+.opps-section {
+  margin-bottom: var(--pp-space-6);
 }
 
-.stat-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.85rem 1rem;
-  min-width: 0;
-}
-
-.stat-cell + .stat-cell {
-  border-left: var(--pp-rule-hairline) solid var(--pp-hair);
-}
-
-.stat-label {
-  font-family: var(--pp-font-mono);
-  font-size: var(--pp-size-label);
-  letter-spacing: var(--w-track-label);
-  text-transform: uppercase;
-  color: var(--pp-faint);
-}
-
-.stat-val {
-  font-family: var(--pp-font-display);
-  font-weight: var(--pp-weight-head);
-  font-size: 1.35rem;
-  line-height: 1.15;
-  color: var(--pp-ink);
-}
-
-.stat-sub {
-  font-family: var(--pp-font-mono);
-  font-size: 0.72rem;
-  color: var(--pp-muted);
-}
-
-.plan-row {
+.result-bar__controls {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.45rem 0.65rem;
+  gap: 0.55rem 0.9rem;
 }
 
 .plan-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .plan-export {
@@ -79,42 +37,6 @@ input[type='number'].field {
   font-family: var(--pp-font-mono);
   font-size: 0.76rem;
   border-radius: var(--pp-radius-sm);
-}
-
-@media (max-width: 860px) {
-  .stats-bar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .stat-cell:nth-child(3) {
-    border-left: 0;
-    border-top: var(--pp-rule-hairline) solid var(--pp-hair);
-  }
-  .stat-cell:nth-child(4) {
-    border-top: var(--pp-rule-hairline) solid var(--pp-hair);
-  }
-}
-
-@media (max-width: 520px) {
-  .stats-bar {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .stat-cell + .stat-cell {
-    border-left: 0;
-    border-top: var(--pp-rule-hairline) solid var(--pp-hair);
-  }
-}
-
-/* ── OPPORTUNITIES ──────────────────────────────────────────────────────── */
-.opps-section {
-  margin-bottom: var(--pp-space-6);
-}
-
-.result-bar__left,
-.result-bar__controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.55rem 0.9rem;
 }
 
 .opp-grid {
@@ -133,8 +55,8 @@ input[type='number'].field {
 .opp-card {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  padding: 1rem 1.05rem;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem;
   background: var(--pp-surface);
   border: var(--pp-rule-line) solid var(--pp-line);
   border-radius: var(--pp-radius-lg);
@@ -142,7 +64,7 @@ input[type='number'].field {
 
 .opp-card.is-selected {
   border: var(--pp-rule-structure) solid var(--pp-edge);
-  padding: calc(1rem - 1px) calc(1.05rem - 1px);
+  padding: calc(0.9rem - 1px) calc(1rem - 1px);
 }
 
 .opp-head {
@@ -156,15 +78,15 @@ input[type='number'].field {
   margin: 0;
   font-family: var(--pp-font-display);
   font-weight: var(--pp-weight-strong);
-  font-size: 1.06rem;
+  font-size: 1.04rem;
   line-height: 1.2;
   color: var(--pp-ink);
 }
 
 .opp-holidays {
-  margin: 0.2rem 0 0;
+  margin: 0.18rem 0 0;
   font-size: 0.88rem;
-  line-height: 1.4;
+  line-height: 1.35;
   color: var(--pp-muted);
 }
 
@@ -173,22 +95,20 @@ input[type='number'].field {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
+  min-width: 0;
 }
 
 .tag--highlight {
   background: var(--pp-marker-citron);
   border-color: var(--pp-edge);
   color: var(--pp-ink);
+  flex: none;
 }
 
 .tag--school {
   background: var(--pp-marker-cyan);
   border-color: var(--pp-line);
   color: var(--pp-ink);
-}
-
-.tag--quiet {
-  color: var(--pp-muted);
 }
 
 /* Day strip inside each card */
@@ -205,7 +125,7 @@ input[type='number'].field {
   align-items: center;
   justify-content: center;
   min-width: 38px;
-  padding: 0.28rem 0.35rem 0.32rem;
+  padding: 0.26rem 0.34rem 0.3rem;
   border: var(--pp-rule-line) solid var(--pp-hair);
   border-radius: var(--pp-radius-sm);
   background: var(--pp-paper);
@@ -261,15 +181,9 @@ input[type='number'].field {
   gap: 0.75rem;
 }
 
-.opp-action-text {
-  font-family: var(--pp-font-mono);
-  font-size: 0.75rem;
-  color: var(--pp-muted);
-}
-
 .opp-select-btn {
   height: var(--pp-target-compact);
-  padding: 0 0.75rem;
+  padding: 0 0.72rem;
   border-radius: var(--pp-radius-sm);
   font-family: var(--pp-font-mono);
   font-size: 0.75rem;
@@ -430,7 +344,7 @@ input[type='number'].field {
 /* ── REFERENCE SHEETS ───────────────────────────────────────────────────── */
 .sheets-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: var(--pp-space-4);
   align-items: start;
 }
@@ -442,7 +356,7 @@ input[type='number'].field {
 }
 
 .sheets-grid .sheet {
-  --w-sheet-min: 380px;
+  --w-sheet-min: 360px;
 }
 
 .sheet td .hol-en {

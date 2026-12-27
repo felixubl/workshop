@@ -1,6 +1,6 @@
 /* Bridge Days — pure UTC date, public-holiday, Austrian school-holiday,
-   and bridge-stretch computation engine. Works in browsers (window.BridgeDays)
-   and Node (module.exports) with zero dependencies and zero network requests. */
+   and bridge-day (Fenstertag) computation engine. Works in browsers
+   (window.BridgeDays) and Node (module.exports) with zero dependencies. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
     module.exports = factory();
@@ -232,7 +232,6 @@
         push(utcDate(year, 11, 1), "Allerheiligen", "All Saints' Day", "state");
       }
       if (reg === "DE-SN") {
-        // Wednesday between Nov 16 and Nov 22
         var nov22 = utcDate(year, 11, 22);
         var back = (partsOf(nov22).dow - 3 + 7) % 7;
         push(addDays(nov22, -back), "Buß- und Bettag", "Day of Prayer and Repentance", "state");
@@ -337,10 +336,8 @@
       });
     }
 
-    // 1. Weihnachtsferien (Jan 1 - Jan 6)
     push("Weihnachtsferien", "Christmas break", utcDate(year, 1, 1), utcDate(year, 1, 6), true);
 
-    // 2. Semesterferien (Mon - Sat in February)
     var feb1 = utcDate(year, 2, 1);
     var firstMonFeb = addDays(feb1, (8 - partsOf(feb1).dow) % 7);
     var semSpec = AT_SEMESTER_VERIFIED[year];
@@ -352,23 +349,16 @@
     var semStart = addDays(firstMonFeb, semOffset);
     push("Semesterferien", "Semester break", semStart, addDays(semStart, 5), semVerified);
 
-    // 3. Osterferien (Saturday before Palm Sunday - Easter Monday)
     push("Osterferien", "Easter break", addDays(easter, -8), addDays(easter, 1), true);
-
-    // 4. Pfingstferien (Saturday before Whit Sunday - Whit Monday)
     push("Pfingstferien", "Whitsun break", addDays(easter, 48), addDays(easter, 50), true);
 
-    // 5. Sommerferien (East: first Sat >= Jun 28; West/South: +7 days; 9 weeks + 1 day)
     var jun28 = utcDate(year, 6, 28);
     var eastStart = addDays(jun28, (6 - partsOf(jun28).dow + 7) % 7);
     var isEast = hasCode(["AT-1", "AT-3", "AT-9"], reg);
     var sumStart = isEast ? eastStart : addDays(eastStart, 7);
     push("Sommerferien", "Summer break", sumStart, addDays(sumStart, 64), true);
 
-    // 6. Herbstferien (Oct 27 - Oct 31, nationwide since 2020)
     push("Herbstferien", "Autumn break", utcDate(year, 10, 27), utcDate(year, 10, 31), true);
-
-    // 7. Weihnachtsferien (Dec 24 - Dec 31)
     push("Weihnachtsferien", "Christmas break", utcDate(year, 12, 24), utcDate(year, 12, 31), true);
 
     periods.sort(function (a, b) {
@@ -377,14 +367,15 @@
     return periods;
   }
 
-  /** Build day grid from Dec 20 (year-1) through Jan 10 (year+1) and detect all
-      long weekends, bridge days, and multi-day stretches for year. */
+  /** Find strictly:
+      1) Long weekends (0 leave days: contiguous free block of >= 3 days with a weekday holiday)
+      2) 1-day bridge days (Fenstertage: exactly 1 workday between two adjacent free blocks
+         where at least one side contains a weekday holiday).
+      No multi-day vacation padding, no duplicates. */
   function findOpportunities(country, region, year, opts) {
     opts = opts || {};
     var c = COUNTRIES[country] ? country : "AT";
     var reg = resolveRegion(c, region);
-    var maxLeave = typeof opts.maxLeave === "number" ? opts.maxLeave : 4;
-    if (maxLeave < 0) maxLeave = 0;
 
     var holidayMap = Object.create(null);
     var yearsToLoad = [year - 1, year, year + 1];
@@ -402,8 +393,8 @@
       }
     }
 
-    var spanStart = utcDate(year - 1, 12, 20);
-    var spanEnd = utcDate(year + 1, 1, 10);
+    var spanStart = utcDate(year - 1, 12, 24);
+    var spanEnd = utcDate(year + 1, 1, 6);
     var totalGridDays = Math.round((spanEnd - spanStart) / DAY_MS) + 1;
     var days = new Array(totalGridDays);
 
@@ -459,20 +450,13 @@
       var holidays = [];
       var seenHol = Object.create(null);
       var schoolOverlaps = [];
-      var schoolOverlapDays = 0;
       var hasWeekdayHolidayInYear = false;
-      var maxWorkGap = 0;
-      var curWorkGap = 0;
 
       for (var k = startIdx; k <= endIdx; k++) {
         var cell = days[k];
         var dayType = cell.holiday ? "holiday" : cell.isFree ? "weekend" : "leave";
         if (dayType === "leave") {
-          curWorkGap++;
-          if (curWorkGap > maxWorkGap) maxWorkGap = curWorkGap;
           leaveDates.push({ date: cell.date, iso: cell.iso, y: cell.y, dow: cell.dow });
-        } else {
-          curWorkGap = 0;
         }
         if (cell.holiday) {
           if (cell.isWeekdayHoliday && cell.y === year) {
@@ -484,7 +468,6 @@
           }
         }
         if (cell.schoolHolidays.length) {
-          schoolOverlapDays++;
           for (var si = 0; si < cell.schoolHolidays.length; si++) {
             if (schoolOverlaps.indexOf(cell.schoolHolidays[si]) === -1) {
               schoolOverlaps.push(cell.schoolHolidays[si]);
@@ -503,35 +486,27 @@
         });
       }
 
-      var totalDays = endIdx - startIdx + 1;
       var leaveDays = leaveDates.length;
-      var ratio = leaveDays === 0 ? Infinity : totalDays / leaveDays;
-      var kind = leaveDays === 0 ? "long-weekend" : leaveDays <= 2 ? "bridge" : "stretch";
-
       return {
         id: days[startIdx].iso + "_" + days[endIdx].iso,
         start: days[startIdx].date,
         end: days[endIdx].date,
         startIso: days[startIdx].iso,
         endIso: days[endIdx].iso,
-        totalDays: totalDays,
         leaveDays: leaveDays,
-        ratio: ratio,
-        kind: kind,
+        kind: leaveDays === 0 ? "long-weekend" : "bridge",
         holidays: holidays,
         leaveDates: leaveDates,
         days: stretchDays,
         schoolOverlaps: schoolOverlaps,
-        schoolOverlapDays: schoolOverlapDays,
-        _hasWeekdayHolidayInYear: hasWeekdayHolidayInYear,
-        _maxWorkGap: maxWorkGap
+        _hasWeekdayHolidayInYear: hasWeekdayHolidayInYear
       };
     }
 
     var results = [];
     var seenId = Object.create(null);
 
-    // 1. Long weekends (0 leave days)
+    // 1. Long weekends (0 leave days: Mon/Fri or consecutive holidays attached to weekend)
     for (var fb = 0; fb < freeBlocks.length; fb++) {
       var blk = freeBlocks[fb];
       if (blk.end - blk.start + 1 < 3) continue;
@@ -541,35 +516,18 @@
       results.push(rec0);
     }
 
-    // 2. Bridges & multi-day stretches (1..maxLeave leave days)
-    if (maxLeave > 0) {
-      for (var fi = 0; fi < freeBlocks.length; fi++) {
-        for (var fj = fi + 1; fj < freeBlocks.length; fj++) {
-          var sIdx = freeBlocks[fi].start;
-          var eIdx = freeBlocks[fj].end;
+    // 2. Strictly 1-day bridges (Fenstertage) between adjacent free blocks
+    for (var bi = 0; bi + 1 < freeBlocks.length; bi++) {
+      var left = freeBlocks[bi];
+      var right = freeBlocks[bi + 1];
+      var gap = right.start - left.end - 1;
+      if (gap !== 1) continue;
 
-          // Quick bound check: leave days between sIdx and eIdx cannot be less than fj - fi
-          if (fj - fi > maxLeave) break;
-
-          var rec = buildRecord(sIdx, eIdx);
-          if (rec.leaveDays < 1 || rec.leaveDays > maxLeave) {
-            if (rec.leaveDays > maxLeave) break;
-            continue;
-          }
-          if (rec._maxWorkGap >= 5) continue;
-          if (!rec._hasWeekdayHolidayInYear) continue;
-          if (rec.ratio <= 2.0) continue;
-
-          // Year ownership rule: avoid cross-year duplicates where all or starting leave is prior/next year
-          var startYear = days[sIdx].y;
-          var allLeaveInYear = rec.leaveDates.every(function (l) { return l.y === year; });
-          if (startYear !== year && !allLeaveInYear) continue;
-
-          if (!seenId[rec.id]) {
-            seenId[rec.id] = true;
-            results.push(rec);
-          }
-        }
+      var rec1 = buildRecord(left.start, right.end);
+      if (!rec1._hasWeekdayHolidayInYear) continue;
+      if (!seenId[rec1.id]) {
+        seenId[rec1.id] = true;
+        results.push(rec1);
       }
     }
 
@@ -580,13 +538,12 @@
 
     for (var r = 0; r < results.length; r++) {
       delete results[r]._hasWeekdayHolidayInYear;
-      delete results[r]._maxWorkGap;
     }
 
     return results;
   }
 
-  /** Build an RFC 5545 .ics calendar file from selected opportunities. */
+  /** Build an RFC 5545 .ics calendar file from selected entries. */
   function buildIcs(selectedOpps, meta) {
     meta = meta || {};
     var countryName = (COUNTRIES[meta.country] && COUNTRIES[meta.country].name) || meta.country || "";
@@ -628,14 +585,13 @@
     for (var i = 0; i < selectedOpps.length; i++) {
       var opp = selectedOpps[i];
       var holNames = opp.holidays.map(function (h) { return h.localName; }).join(" + ");
+      var leaveList = opp.leaveDates.map(function (l) { return l.iso; }).join(", ");
       var summary = opp.leaveDays === 0
         ? "Long weekend (" + holNames + ")"
-        : "Bridge break: " + opp.totalDays + "d off / " + opp.leaveDays + "d leave (" + holNames + ")";
-      var leaveList = opp.leaveDates.map(function (l) { return l.iso; }).join(", ");
-      var desc = place + "\\nTotal days off: " + opp.totalDays + "\\n" +
-        (opp.leaveDays === 0 ? "No leave days required." : "Book leave: " + leaveList);
+        : "Bridge day: take " + leaveList + " (" + holNames + ")";
+      var desc = place + (opp.leaveDays === 0 ? "\\nLong weekend" : "\\nTake off: " + leaveList);
       if (opp.schoolOverlaps && opp.schoolOverlaps.length) {
-        desc += "\\nSchool holidays: " + opp.schoolOverlaps.join(", ");
+        desc += "\\nSchool: " + opp.schoolOverlaps.join(", ");
       }
 
       lines.push("BEGIN:VEVENT");

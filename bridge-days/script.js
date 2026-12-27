@@ -1,5 +1,5 @@
-/* Bridge Days — UI state, filtering, interactive leave planner, 12-month
-   calendar rendering, reference sheets, and .ics export. */
+/* Bridge Days — UI state, strict 1-day bridge & long-weekend list,
+   12-month calendar, reference sheets, and .ics export. */
 (function () {
   "use strict";
 
@@ -25,11 +25,9 @@
     country: "AT",
     region: "AT-9",
     year: defaultYear,
-    maxLeave: 4,
     includeStateHolidays: false,
     includeEves: false,
     filter: "all",
-    sort: "date",
     selected: {}
   };
 
@@ -38,24 +36,15 @@
   var regionLabel = document.getElementById("regionLabel");
   var yearInput = document.getElementById("year");
   var yearPresets = Array.prototype.slice.call(document.querySelectorAll("[data-year-preset]"));
-  var maxLeavePresets = Array.prototype.slice.call(document.querySelectorAll("[data-max-leave]"));
   var optStateHolidays = document.getElementById("optStateHolidays");
   var stateHolidaysWrap = document.getElementById("stateHolidaysWrap");
   var optEves = document.getElementById("optEves");
 
-  var statWeekdayHolidays = document.getElementById("statWeekdayHolidays");
-  var statWeekdaySub = document.getElementById("statWeekdaySub");
-  var statLongWeekends = document.getElementById("statLongWeekends");
-  var statBridges = document.getElementById("statBridges");
-  var statPlanned = document.getElementById("statPlanned");
-  var statPlannedSub = document.getElementById("statPlannedSub");
   var clearPlanBtn = document.getElementById("clearPlanBtn");
   var exportIcsBtn = document.getElementById("exportIcsBtn");
 
-  var oppCount = document.getElementById("oppCount");
   var oppList = document.getElementById("oppList");
   var filterBtns = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
-  var sortBtns = Array.prototype.slice.call(document.querySelectorAll("[data-sort]"));
 
   var legendSchoolItem = document.getElementById("legendSchoolItem");
   var yearGrid = document.getElementById("yearGrid");
@@ -86,10 +75,10 @@
     var a = BD.partsOf(startMs);
     var b = BD.partsOf(endMs);
     if (a.y === b.y && a.m === b.m) {
-      return DOW_SHORT[a.dow] + " " + a.d + " – " + DOW_SHORT[b.dow] + " " + b.d + " " + MONTHS_SHORT[b.m - 1] + " " + b.y;
+      return DOW_SHORT[a.dow] + " " + a.d + " – " + DOW_SHORT[b.dow] + " " + b.d + " " + MONTHS_SHORT[b.m - 1];
     }
     if (a.y === b.y) {
-      return DOW_SHORT[a.dow] + " " + a.d + " " + MONTHS_SHORT[a.m - 1] + " – " + DOW_SHORT[b.dow] + " " + b.d + " " + MONTHS_SHORT[b.m - 1] + " " + b.y;
+      return DOW_SHORT[a.dow] + " " + a.d + " " + MONTHS_SHORT[a.m - 1] + " – " + DOW_SHORT[b.dow] + " " + b.d + " " + MONTHS_SHORT[b.m - 1];
     }
     return DOW_SHORT[a.dow] + " " + a.d + " " + MONTHS_SHORT[a.m - 1] + " " + a.y + " – " + DOW_SHORT[b.dow] + " " + b.d + " " + MONTHS_SHORT[b.m - 1] + " " + b.y;
   }
@@ -127,11 +116,9 @@
         country: state.country,
         region: state.region,
         year: state.year,
-        maxLeave: state.maxLeave,
         includeStateHolidays: state.includeStateHolidays,
         includeEves: state.includeEves,
         filter: state.filter,
-        sort: state.sort,
         selected: state.selected
       }));
     } catch (e) {}
@@ -146,16 +133,10 @@
         if (typeof saved.year === "number" && saved.year >= 2020 && saved.year <= 2040) {
           state.year = saved.year;
         }
-        if (typeof saved.maxLeave === "number" && saved.maxLeave >= 0 && saved.maxLeave <= 10) {
-          state.maxLeave = saved.maxLeave;
-        }
         state.includeStateHolidays = !!saved.includeStateHolidays;
         state.includeEves = !!saved.includeEves;
-        if (saved.filter === "all" || saved.filter === "quick" || saved.filter === "stretch") {
+        if (saved.filter === "all" || saved.filter === "bridge" || saved.filter === "long-weekend") {
           state.filter = saved.filter;
-        }
-        if (saved.sort === "date" || saved.sort === "ratio") {
-          state.sort = saved.sort;
         }
         if (saved.selected && typeof saved.selected === "object") {
           state.selected = saved.selected;
@@ -163,7 +144,6 @@
       }
     } catch (e) {}
 
-    // URL query overrides (when shared via copy link)
     try {
       var params = new URLSearchParams(window.location.search);
       var qc = params.get("country");
@@ -224,11 +204,6 @@
       btn.classList.toggle("is-active", state.year === yr);
     });
 
-    maxLeavePresets.forEach(function (btn) {
-      var val = parseInt(btn.getAttribute("data-max-leave"), 10);
-      btn.classList.toggle("is-active", state.maxLeave === val);
-    });
-
     var meta = BD.COUNTRIES[state.country];
     stateHolidaysWrap.hidden = !meta.hasStateHolidays;
     optStateHolidays.checked = state.includeStateHolidays;
@@ -236,9 +211,6 @@
 
     filterBtns.forEach(function (btn) {
       btn.classList.toggle("is-active", btn.getAttribute("data-filter") === state.filter);
-    });
-    sortBtns.forEach(function (btn) {
-      btn.classList.toggle("is-active", btn.getAttribute("data-sort") === state.sort);
     });
   }
 
@@ -248,7 +220,6 @@
     syncUrl();
 
     var opts = {
-      maxLeave: state.maxLeave,
       includeStateHolidays: state.includeStateHolidays,
       includeEves: state.includeEves
     };
@@ -262,7 +233,7 @@
     var allOpps = BD.findOpportunities(state.country, state.region, state.year, opts);
     lastOpportunities = allOpps;
 
-    // Prune stale selected IDs that are no longer in range
+    // Prune stale selected IDs
     var validIds = Object.create(null);
     allOpps.forEach(function (o) { validIds[o.id] = true; });
     var selectedIds = getSelectedIds().filter(function (id) { return !!validIds[id]; });
@@ -271,106 +242,52 @@
     selectedIds.forEach(function (id) { selectedSet[id] = true; });
     var selectedOpps = allOpps.filter(function (o) { return !!selectedSet[o.id]; });
 
-    // Summary stats
-    var weekdayHols = holidays.filter(function (h) {
-      var dow = BD.partsOf(h.date).dow;
-      return dow >= 1 && dow <= 5;
-    }).length;
-    var longWeekends = allOpps.filter(function (o) { return o.leaveDays === 0; }).length;
-    var oneDayBridges = allOpps.filter(function (o) { return o.leaveDays === 1; }).length;
-
-    statWeekdayHolidays.textContent = weekdayHols + " of " + holidays.length;
-    statWeekdaySub.textContent = holidays.length - weekdayHols === 1
-      ? "1 falls on a weekend"
-      : (holidays.length - weekdayHols) + " fall on weekends";
-    statLongWeekends.textContent = String(longWeekends);
-    statBridges.textContent = String(oneDayBridges);
-
     var plannedLeaveMap = Object.create(null);
     var plannedSpanMap = Object.create(null);
-    var leaveCount = 0;
-    var spanCount = 0;
     selectedOpps.forEach(function (opp) {
       opp.days.forEach(function (d) {
-        if (!plannedSpanMap[d.iso]) {
-          plannedSpanMap[d.iso] = opp;
-          spanCount++;
-        }
-        if (d.type === "leave" && !plannedLeaveMap[d.iso]) {
-          plannedLeaveMap[d.iso] = opp;
-          leaveCount++;
-        }
+        if (!plannedSpanMap[d.iso]) plannedSpanMap[d.iso] = opp;
+        if (d.type === "leave" && !plannedLeaveMap[d.iso]) plannedLeaveMap[d.iso] = opp;
       });
     });
 
-    if (selectedOpps.length === 0) {
-      statPlanned.textContent = "0 days";
-      statPlannedSub.textContent = "";
-      clearPlanBtn.hidden = true;
-      clearPlanBtn.disabled = true;
-      exportIcsBtn.disabled = true;
-    } else {
-      statPlanned.textContent = leaveCount + (leaveCount === 1 ? " day" : " days");
-      statPlannedSub.textContent = spanCount + " days off across " + selectedOpps.length +
-        (selectedOpps.length === 1 ? " break" : " breaks");
-      clearPlanBtn.hidden = false;
-      clearPlanBtn.disabled = false;
-      exportIcsBtn.disabled = false;
-    }
+    var hasPlan = selectedOpps.length > 0;
+    clearPlanBtn.hidden = !hasPlan;
+    clearPlanBtn.disabled = !hasPlan;
+    exportIcsBtn.disabled = !hasPlan;
 
-    // Filtered & sorted opportunities
     var visible = allOpps.filter(function (o) {
-      if (state.filter === "quick") return o.leaveDays <= 1;
-      if (state.filter === "stretch") return o.leaveDays >= 2;
+      if (state.filter === "bridge") return o.kind === "bridge";
+      if (state.filter === "long-weekend") return o.kind === "long-weekend";
       return true;
     });
 
-    if (state.sort === "ratio") {
-      visible = visible.slice().sort(function (a, b) {
-        if (a.leaveDays === 0 && b.leaveDays !== 0) return -1;
-        if (b.leaveDays === 0 && a.leaveDays !== 0) return 1;
-        if (a.leaveDays === 0 && b.leaveDays === 0) {
-          if (b.totalDays !== a.totalDays) return b.totalDays - a.totalDays;
-          return a.start - b.start;
-        }
-        if (Math.abs(b.ratio - a.ratio) > 1e-6) return b.ratio - a.ratio;
-        if (b.totalDays !== a.totalDays) return b.totalDays - a.totalDays;
-        return a.start - b.start;
-      });
-    }
-
-    oppCount.textContent = visible.length + (visible.length === 1 ? " break" : " breaks");
-
     if (!visible.length) {
-      oppList.innerHTML = '<div class="card opp-empty">No breaks match this filter.</div>';
+      oppList.innerHTML = '<div class="card opp-empty">None for this filter.</div>';
     } else {
       oppList.innerHTML = visible.map(function (opp) {
         var isSelected = !!selectedSet[opp.id];
-        var isHighLeverage = opp.leaveDays === 1 || (opp.leaveDays > 0 && opp.ratio >= 3.0);
-        var ratioLabel = opp.leaveDays === 0
-          ? "0 leave → " + opp.totalDays + " days"
-          : opp.leaveDays + " leave → " + opp.totalDays + " days · " + opp.ratio.toFixed(1).replace(/\.0$/, "") + "×";
+        var isBridge = opp.kind === "bridge";
+        var badgeLabel = isBridge
+          ? "Take " + formatShortDate(opp.leaveDates[0].date)
+          : "Long weekend";
         var holTitle = opp.holidays.map(function (h) { return h.localName; }).join(" + ");
-        var holSub = opp.holidays.map(function (h) { return h.name; }).join(" + ");
+        var holEn = opp.holidays.map(function (h) { return h.name; }).join(" + ");
+        var holTip = holEn !== holTitle ? ' data-tip="' + esc(holEn) + '"' : "";
 
-        var schoolBadge = "";
-        if (meta.hasSchoolHolidays) {
-          if (opp.schoolOverlaps.length) {
-            schoolBadge = '<span class="tag tag--school">School: ' + esc(opp.schoolOverlaps.join(", ")) + '</span>';
-          } else {
-            schoolBadge = '<span class="tag tag--quiet">No school holiday</span>';
-          }
-        }
+        var schoolBadge = (meta.hasSchoolHolidays && opp.schoolOverlaps.length)
+          ? '<span class="tag tag--school">School · ' + esc(opp.schoolOverlaps.join(", ")) + '</span>'
+          : "";
 
         var stripHtml = opp.days.map(function (d) {
           var cls = "day-pill day-pill--" + d.type;
           if (d.schoolHolidays && d.schoolHolidays.length) cls += " day-pill--school";
           var tipParts = [d.iso];
           if (d.holidayName) tipParts.push(d.holidayName);
-          else if (d.type === "leave") tipParts.push("Leave day");
+          else if (d.type === "leave") tipParts.push("Bridge day");
           else tipParts.push("Weekend");
           if (d.schoolHolidays && d.schoolHolidays.length) {
-            tipParts.push("School: " + d.schoolHolidays.join(", "));
+            tipParts.push(d.schoolHolidays.join(", "));
           }
           return (
             '<span class="' + cls + '" data-tip="' + esc(tipParts.join(" · ")) + '">' +
@@ -380,23 +297,18 @@
           );
         }).join("");
 
-        var actionText = opp.leaveDays === 0
-          ? "0 leave"
-          : "Take " + opp.leaveDates.map(function (l) { return formatShortDate(l.date); }).join(", ");
-
         return (
           '<article class="opp-card' + (isSelected ? " is-selected" : "") + '">' +
             '<div class="opp-head">' +
               '<div>' +
                 '<h3 class="opp-dates">' + esc(formatRange(opp.start, opp.end)) + '</h3>' +
-                '<p class="opp-holidays">' + esc(holTitle) + (holSub !== holTitle ? " (" + esc(holSub) + ")" : "") + '</p>' +
+                '<p class="opp-holidays"' + holTip + '>' + esc(holTitle) + '</p>' +
               '</div>' +
-              '<span class="tag' + (isHighLeverage ? " tag--highlight" : "") + '">' + esc(ratioLabel) + '</span>' +
+              '<span class="tag' + (isBridge ? " tag--highlight" : "") + '">' + esc(badgeLabel) + '</span>' +
             '</div>' +
-            (schoolBadge ? '<div class="opp-badges">' + schoolBadge + '</div>' : '') +
             '<div class="day-strip">' + stripHtml + '</div>' +
             '<div class="opp-foot">' +
-              '<span class="opp-action-text">' + esc(actionText) + '</span>' +
+              '<div class="opp-badges">' + schoolBadge + '</div>' +
               '<button class="btn-ghost opp-select-btn' + (isSelected ? " is-selected" : "") + '" type="button" data-toggle-opp="' + esc(opp.id) + '">' +
                 (isSelected ? "Planned" : "+ Plan") +
               '</button>' +
@@ -416,11 +328,10 @@
     var holMap = Object.create(null);
     holidays.forEach(function (h) { holMap[h.iso] = h; });
 
-    // Also include Jan of year+1 / Dec of year-1 holidays for completeness? Only year's 12 months shown
     var monthsHtml = "";
     for (var m = 1; m <= 12; m++) {
       var firstMs = BD.utcDate(state.year, m, 1);
-      var firstDowMon = (BD.partsOf(firstMs).dow + 6) % 7; // Mon=0..Sun=6
+      var firstDowMon = (BD.partsOf(firstMs).dow + 6) % 7;
       var daysInMonth = Math.round((BD.utcDate(state.year, m + 1, 1) - firstMs) / BD.DAY_MS);
 
       var cells = DOW_CAL.map(function (lbl) {
@@ -460,8 +371,8 @@
 
         var tips = [];
         if (hol) tips.push(hol.localName);
-        if (leaveOpp) tips.push("Planned leave");
-        if (schools.length) tips.push("School: " + schools.join(", "));
+        if (leaveOpp) tips.push("Bridge day");
+        if (schools.length) tips.push(schools.join(", "));
         var tipAttr = tips.length ? ' data-tip="' + esc(iso + " · " + tips.join(" · ")) + '"' : "";
 
         cells += '<span class="' + cls + '"' + tipAttr + '>' + d + '</span>';
@@ -479,17 +390,12 @@
   }
 
   function renderReferenceSheets(holidays, schoolPeriods, meta, regionName) {
-    var weekdayCount = holidays.filter(function (h) {
-      var dow = BD.partsOf(h.date).dow;
-      return dow >= 1 && dow <= 5;
-    }).length;
-    holidaySheetMeta.textContent = holidays.length + " dates · " + weekdayCount + " weekdays · " + regionName;
+    holidaySheetMeta.textContent = regionName + " · " + state.year;
 
     holidayTableBody.innerHTML = holidays.map(function (h) {
       var p = BD.partsOf(h.date);
       var isWknd = p.dow === 0 || p.dow === 6;
-      var notes = [];
-      notes.push(isWknd ? "weekend" : "weekday");
+      var notes = [isWknd ? "weekend" : "weekday"];
       if (h.kind === "state") notes.push("state");
       if (h.kind === "eve") notes.push("eve");
       return (
@@ -520,7 +426,6 @@
         '<tr>' +
           '<td>' + esc(sp.name) + '<span class="hol-en">' + esc(sp.englishName) + '</span></td>' +
           '<td>' + esc(formatCompactRange(sp.start, sp.end)) + '</td>' +
-          '<td>' + sp.days + '</td>' +
         '</tr>'
       );
     }).join("");
@@ -602,13 +507,6 @@
     });
   });
 
-  maxLeavePresets.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      state.maxLeave = parseInt(btn.getAttribute("data-max-leave"), 10);
-      render();
-    });
-  });
-
   optStateHolidays.addEventListener("change", function () {
     state.includeStateHolidays = optStateHolidays.checked;
     render();
@@ -622,13 +520,6 @@
   filterBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       state.filter = btn.getAttribute("data-filter");
-      render();
-    });
-  });
-
-  sortBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      state.sort = btn.getAttribute("data-sort");
       render();
     });
   });

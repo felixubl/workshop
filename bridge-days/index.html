@@ -86,15 +86,6 @@
     </div>
 
     <div class="group">
-      <label>Max leave</label>
-      <button class="btn-ghost preset" type="button" data-max-leave="0" data-tip="Long weekends">0</button>
-      <button class="btn-ghost preset" type="button" data-max-leave="1" data-tip="Fenstertage">1</button>
-      <button class="btn-ghost preset" type="button" data-max-leave="2">2</button>
-      <button class="btn-ghost preset" type="button" data-max-leave="4">4</button>
-      <button class="btn-ghost preset" type="button" data-max-leave="5">5</button>
-    </div>
-
-    <div class="group">
       <label class="checkbox" id="stateHolidaysWrap" data-tip="Landesfeiertage">
         <input type="checkbox" id="optStateHolidays">
         State holidays
@@ -106,49 +97,18 @@
     </div>
   </div>
 
-  <section class="stats-bar" id="summaryBar" aria-label="Year summary">
-    <div class="stat-cell">
-      <span class="stat-label">Weekday holidays</span>
-      <strong class="stat-val" id="statWeekdayHolidays">–</strong>
-      <span class="stat-sub" id="statWeekdaySub"></span>
-    </div>
-    <div class="stat-cell">
-      <span class="stat-label">Long weekends</span>
-      <strong class="stat-val" id="statLongWeekends">–</strong>
-    </div>
-    <div class="stat-cell">
-      <span class="stat-label">1-day bridges</span>
-      <strong class="stat-val" id="statBridges">–</strong>
-      <span class="stat-sub">1 → 4+ days</span>
-    </div>
-    <div class="stat-cell stat-cell--plan">
-      <span class="stat-label">Planned leave</span>
-      <div class="plan-row">
-        <strong class="stat-val" id="statPlanned">0 days</strong>
-        <div class="plan-actions">
-          <button class="btn-ghost preset" type="button" id="clearPlanBtn" hidden disabled>clear</button>
-          <button class="btn-primary plan-export" type="button" id="exportIcsBtn" disabled>Export .ics</button>
-        </div>
-      </div>
-      <span class="stat-sub" id="statPlannedSub"></span>
-    </div>
-  </section>
-
   <section class="opps-section" aria-labelledby="oppsHeading">
     <div class="result-bar">
-      <div class="result-bar__left">
-        <p class="section-label" id="oppsHeading">Opportunities</p>
-        <span class="tag" id="oppCount">0</span>
-      </div>
+      <p class="section-label" id="oppsHeading">Bridge days &amp; long weekends</p>
       <div class="result-bar__controls">
         <div class="group">
           <button class="btn-ghost preset is-active" type="button" data-filter="all">All</button>
-          <button class="btn-ghost preset" type="button" data-filter="quick">0–1 day</button>
-          <button class="btn-ghost preset" type="button" data-filter="stretch">2+ days</button>
+          <button class="btn-ghost preset" type="button" data-filter="bridge">Bridge days</button>
+          <button class="btn-ghost preset" type="button" data-filter="long-weekend">Long weekends</button>
         </div>
-        <div class="group">
-          <button class="btn-ghost preset is-active" type="button" data-sort="date">By date</button>
-          <button class="btn-ghost preset" type="button" data-sort="ratio">Best ratio</button>
+        <div class="group plan-actions">
+          <button class="btn-ghost preset" type="button" id="clearPlanBtn" hidden disabled>clear</button>
+          <button class="btn-primary plan-export" type="button" id="exportIcsBtn" disabled>Export .ics</button>
         </div>
       </div>
     </div>
@@ -160,8 +120,8 @@
     <div class="result-bar">
       <p class="section-label" id="calHeading">Year overview</p>
       <div class="cal-legend" id="calLegend">
-        <span class="legend-item"><span class="legend-swatch legend-swatch--holiday" aria-hidden="true"></span>Public holiday</span>
-        <span class="legend-item"><span class="legend-swatch legend-swatch--leave" aria-hidden="true"></span>Planned leave</span>
+        <span class="legend-item"><span class="legend-swatch legend-swatch--holiday" aria-hidden="true"></span>Holiday</span>
+        <span class="legend-item"><span class="legend-swatch legend-swatch--leave" aria-hidden="true"></span>Bridge day</span>
         <span class="legend-item" id="legendSchoolItem"><span class="legend-swatch legend-swatch--school" aria-hidden="true"></span>School holiday</span>
         <span class="legend-item"><span class="legend-swatch legend-swatch--weekend" aria-hidden="true"></span>Weekend</span>
       </div>
@@ -181,10 +141,10 @@
             <table>
               <thead>
                 <tr>
-                  <th style="width: 22%;">Date</th>
+                  <th style="width: 24%;">Date</th>
                   <th style="width: 14%;">Day</th>
                   <th style="width: 44%;">Holiday</th>
-                  <th style="width: 20%;">Notes</th>
+                  <th style="width: 18%;">Type</th>
                 </tr>
               </thead>
               <tbody id="holidayTableBody"></tbody>
@@ -203,9 +163,8 @@
             <table>
               <thead>
                 <tr>
-                  <th style="width: 34%;">Period</th>
-                  <th style="width: 48%;">Dates</th>
-                  <th style="width: 18%;">Days</th>
+                  <th style="width: 44%;">Period</th>
+                  <th style="width: 56%;">Dates</th>
                 </tr>
               </thead>
               <tbody id="schoolTableBody"></tbody>
@@ -228,5 +187,6 @@
 <script src="../assets/lamp.js"></script>
 <script src="../assets/share.js"></script>
 <script src="../assets/favourites.js"></script>
+<script src="../assets/track.js"></script>
 </body>
 </html>

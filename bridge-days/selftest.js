@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Self-test for bridge-days/holidays.js.
    Verifies Easter dates, Austrian national/state/school holidays (2025-2030),
-   bridge detection, school-holiday overlap badges, DE/CH holidays, and ICS export. */
+   strict long-weekend & 1-day bridge detection (no multi-day padding),
+   school-holiday overlaps, DE/CH holidays, and ICS export. */
 "use strict";
 
 var assert = require("assert");
@@ -79,7 +80,6 @@ test("Austrian school holidays match official BMBWF 2026 & 2027 dates (including
     return list.find(function (p) { return p.name === name; });
   }
 
-  // 2026 Wien
   var w26 = BD.getSchoolHolidays("AT", "AT-9", 2026);
   assert.strictEqual(findPeriod(w26, "Semesterferien").startIso, "2026-02-02");
   assert.strictEqual(findPeriod(w26, "Semesterferien").endIso, "2026-02-07");
@@ -92,14 +92,12 @@ test("Austrian school holidays match official BMBWF 2026 & 2027 dates (including
   assert.strictEqual(findPeriod(w26, "Herbstferien").startIso, "2026-10-27");
   assert.strictEqual(findPeriod(w26, "Herbstferien").endIso, "2026-10-31");
 
-  // 2026 Tirol & Oberösterreich
   var t26 = BD.getSchoolHolidays("AT", "AT-7", 2026);
   assert.strictEqual(findPeriod(t26, "Semesterferien").startIso, "2026-02-09");
   assert.strictEqual(findPeriod(t26, "Sommerferien").startIso, "2026-07-11");
   assert.strictEqual(findPeriod(t26, "Sommerferien").endIso, "2026-09-13");
   assert.strictEqual(findPeriod(BD.getSchoolHolidays("AT", "AT-4", 2026), "Semesterferien").startIso, "2026-02-16");
 
-  // 2027 Semesterferien: W/NOe=Feb 1, Bgld/Ktn=Feb 8, OOe/Stmk/Sbg/T/Vbg=Feb 15
   assert.strictEqual(findPeriod(BD.getSchoolHolidays("AT", "AT-9", 2027), "Semesterferien").startIso, "2027-02-01");
   assert.strictEqual(findPeriod(BD.getSchoolHolidays("AT", "AT-1", 2027), "Semesterferien").startIso, "2027-02-08");
   assert.strictEqual(findPeriod(BD.getSchoolHolidays("AT", "AT-2", 2027), "Semesterferien").startIso, "2027-02-08");
@@ -110,83 +108,84 @@ test("Austrian school holidays match official BMBWF 2026 & 2027 dates (including
   assert.strictEqual(findPeriod(BD.getSchoolHolidays("AT", "AT-7", 2027), "Sommerferien").startIso, "2027-07-10");
 });
 
-test("Austria 2026 bridges & school-holiday overlaps", function () {
-  var opps = BD.findOpportunities("AT", "AT-9", 2026, { maxLeave: 4 });
+test("Austria 2026 strictly finds 5 long weekends + 5 1-day bridges (zero vacation padding)", function () {
+  var opps = BD.findOpportunities("AT", "AT-9", 2026, {});
+  assert.strictEqual(opps.length, 10);
+  assert(opps.every(function (o) { return o.leaveDays <= 1; }), "No multi-day vacation stretches allowed");
+
+  assert.deepStrictEqual(
+    opps.map(function (o) { return o.id; }),
+    [
+      "2026-01-01_2026-01-04",
+      "2026-01-03_2026-01-06",
+      "2026-04-04_2026-04-06",
+      "2026-05-01_2026-05-03",
+      "2026-05-14_2026-05-17",
+      "2026-05-23_2026-05-25",
+      "2026-06-04_2026-06-07",
+      "2026-10-24_2026-10-26",
+      "2026-12-05_2026-12-08",
+      "2026-12-25_2026-12-27"
+    ]
+  );
+
   var byId = Object.create(null);
   opps.forEach(function (o) { byId[o.id] = o; });
-
-  // Jan 1-4 (1 leave day Jan 2 -> 4 days) overlaps Weihnachtsferien
-  var janBridge1 = byId["2026-01-01_2026-01-04"];
-  assert(janBridge1, "Expected 2026-01-01_2026-01-04");
-  assert.strictEqual(janBridge1.leaveDays, 1);
-  assert.strictEqual(janBridge1.totalDays, 4);
-  assert(janBridge1.schoolOverlaps.indexOf("Weihnachtsferien") !== -1);
-
-  // Jan 1-6 (2 leave days -> 6 days)
-  var janBridge2 = byId["2026-01-01_2026-01-06"];
-  assert(janBridge2 && janBridge2.leaveDays === 2 && janBridge2.totalDays === 6);
-
-  // Christi Himmelfahrt May 14-17 (1 leave -> 4 days, outside school holidays)
-  var asc = byId["2026-05-14_2026-05-17"];
-  assert(asc, "Expected 2026-05-14_2026-05-17");
-  assert.strictEqual(asc.leaveDays, 1);
-  assert.strictEqual(asc.totalDays, 4);
-  assert.deepStrictEqual(asc.schoolOverlaps, []);
-
-  // Fronleichnam Jun 4-7 (1 leave -> 4 days, outside school holidays)
-  assert(byId["2026-06-04_2026-06-07"], "Expected 2026-06-04_2026-06-07");
-
-  // Nationalfeiertag Oct 24-26 long weekend (0 leave -> outside school holidays) vs Oct 24-Nov 1 (4 leave -> overlaps Herbstferien)
-  var octLw = byId["2026-10-24_2026-10-26"];
-  assert(octLw && octLw.leaveDays === 0);
-  assert.deepStrictEqual(octLw.schoolOverlaps, []);
-
-  var octFull = byId["2026-10-24_2026-11-01"];
-  assert(octFull && octFull.leaveDays === 4 && octFull.totalDays === 9);
-  assert(octFull.schoolOverlaps.indexOf("Herbstferien") !== -1);
-
-  // Mariä Empfängnis Dec 5-8 (1 leave -> 4 days)
-  assert(byId["2026-12-05_2026-12-08"], "Expected 2026-12-05_2026-12-08");
+  assert(byId["2026-01-01_2026-01-04"].schoolOverlaps.indexOf("Weihnachtsferien") !== -1);
+  assert.deepStrictEqual(byId["2026-05-14_2026-05-17"].schoolOverlaps, []);
+  assert.deepStrictEqual(byId["2026-10-24_2026-10-26"].schoolOverlaps, []);
 });
 
-test("Austria 2027 bridges & Dec 24/31 toggle", function () {
-  var withoutEves = BD.findOpportunities("AT", "AT-9", 2027, { maxLeave: 4, includeEves: false });
-  var idsNoEves = withoutEves.map(function (o) { return o.id; });
-  assert(idsNoEves.indexOf("2027-05-06_2027-05-09") !== -1, "Expected Ascension 2027 1-day bridge");
-  assert(idsNoEves.indexOf("2027-05-27_2027-05-30") !== -1, "Expected Corpus Christi 2027 1-day bridge");
-  assert(idsNoEves.indexOf("2027-10-23_2027-10-26") !== -1, "Expected Oct 26 2027 1-day bridge");
-  assert(idsNoEves.indexOf("2027-10-23_2027-11-01") !== -1, "Expected Oct 23 - Nov 1 10-day stretch");
-  assert(idsNoEves.indexOf("2027-12-24_2027-12-26") === -1, "Dec 24 weekend should require eves toggle");
+test("Austria 2027 strictly finds 4 long weekends + 3 1-day bridges (no Wed padding)", function () {
+  var opps = BD.findOpportunities("AT", "AT-9", 2027, { includeEves: false });
+  assert.strictEqual(opps.length, 7);
+  assert(opps.every(function (o) { return o.leaveDays <= 1; }));
+  assert.deepStrictEqual(
+    opps.map(function (o) { return o.id; }),
+    [
+      "2027-01-01_2027-01-03",
+      "2027-03-27_2027-03-29",
+      "2027-05-06_2027-05-09",
+      "2027-05-15_2027-05-17",
+      "2027-05-27_2027-05-30",
+      "2027-10-23_2027-10-26",
+      "2027-10-30_2027-11-01"
+    ]
+  );
 
-  var withEves = BD.findOpportunities("AT", "AT-9", 2027, { maxLeave: 4, includeEves: true });
+  // Dec 24 & 31 free adds Dec 24-26 long weekend and Dec 31-Jan 2 long weekend
+  var withEves = BD.findOpportunities("AT", "AT-9", 2027, { includeEves: true });
   var idsEves = withEves.map(function (o) { return o.id; });
-  assert(idsEves.indexOf("2027-12-24_2027-12-26") !== -1, "Expected Dec 24-26 long weekend with eves");
-  assert(idsEves.indexOf("2027-12-24_2028-01-02") !== -1, "Expected Dec 24 - Jan 2 10-day stretch with eves");
+  assert(idsEves.indexOf("2027-12-24_2027-12-26") !== -1);
+  assert(idsEves.indexOf("2027-12-31_2028-01-02") !== -1);
+});
+
+test("Cross-year 1-day bridge belongs only to the holiday year (2030 Tue Jan 1 -> Mon Dec 31)", function () {
+  var at29 = BD.findOpportunities("AT", "AT-9", 2029, { includeEves: false });
+  var at30 = BD.findOpportunities("AT", "AT-9", 2030, { includeEves: false });
+  assert(!at29.some(function (o) { return o.id === "2029-12-29_2030-01-01"; }));
+  assert(at30.some(function (o) { return o.id === "2029-12-29_2030-01-01" && o.leaveDays === 1; }));
 });
 
 test("Germany & Switzerland holidays & bridges", function () {
-  // Saxony Buß- und Bettag 2026: Wed Nov 18
   var sn26 = BD.getPublicHolidays("DE", "DE-SN", 2026, {});
   assert(sn26.some(function (h) { return h.iso === "2026-11-18" && /Buß/.test(h.localName); }));
-  // Non-AT has empty school holidays
   assert.deepStrictEqual(BD.getSchoolHolidays("DE", "DE-BY", 2026), []);
 
-  // Berlin Frauentag 2027 (Mon Mar 8 -> 3-day long weekend)
-  var beOpps = BD.findOpportunities("DE", "DE-BE", 2027, { maxLeave: 4 });
+  var beOpps = BD.findOpportunities("DE", "DE-BE", 2027, {});
   assert(beOpps.some(function (o) { return o.id === "2027-03-06_2027-03-08" && o.leaveDays === 0; }));
 
-  // Switzerland Zurich Berchtoldstag Jan 2, 2026 (Fri -> Jan 1-4 4-day long weekend with 0 leave!)
-  var zhOpps = BD.findOpportunities("CH", "CH-ZH", 2026, { maxLeave: 4 });
+  var zhOpps = BD.findOpportunities("CH", "CH-ZH", 2026, {});
   assert(zhOpps.some(function (o) { return o.id === "2026-01-01_2026-01-04" && o.leaveDays === 0; }));
 });
 
-test("buildIcs generates valid RFC 5545 all-day VEVENTs", function () {
-  var opps = BD.findOpportunities("AT", "AT-9", 2027, { maxLeave: 4 });
+test("buildIcs generates clean RFC 5545 all-day VEVENTs without day counts", function () {
+  var opps = BD.findOpportunities("AT", "AT-9", 2027, {});
   var asc = opps.find(function (o) { return o.id === "2027-05-06_2027-05-09"; });
   var ics = BD.buildIcs([asc], { country: "AT", region: "AT-9", regionName: "Wien" });
   assert(ics.indexOf("BEGIN:VCALENDAR\r\n") === 0);
   assert(ics.indexOf("DTSTART;VALUE=DATE:20270506\r\n") !== -1);
-  // Exclusive DTEND = day after May 9 -> May 10
   assert(ics.indexOf("DTEND;VALUE=DATE:20270510\r\n") !== -1);
+  assert(ics.indexOf("SUMMARY:Bridge day: take 2027-05-07 (Christi Himmelfahrt)") !== -1);
   assert(ics.indexOf("END:VCALENDAR\r\n") !== -1);
 });
