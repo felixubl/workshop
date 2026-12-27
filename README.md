@@ -16,14 +16,17 @@ claim, every card on the index carries a custody rating on a five-rung scale:
 | `store` | Something of yours is kept on a server. The tool says whose. |
 | `account` | Kept, and tied to a login. |
 
-The rating is drawn in neutral ink rather than in a shelf accent colour, so it
-never competes with the usefulness shelves. Today every tool is either `local`
-or `fetch`, shown in monospace in the tile footer and explained in the page
-footer; a tile carries the rating and nothing more.
+The rating is drawn in neutral ink rather than in a plate colour, so it
+never competes with the topic registers. Today every tool is either `local`
+or `fetch`, shown in monospace in the plate footer and explained in the page
+footer; a plate carries the rating and nothing more.
 
-No tool is above `fetch` today: eighteen never open a socket, five read public
-data and keep nothing. `store` and `account` are defined ahead of the tools
-that will need them.
+No tool is above `fetch` today: eighteen process everything on device, five read
+public data and keep nothing. `store` and `account` are defined ahead of the
+tools that will need them. Alongside the tools themselves, when self-hosted on
+the VPS via [`server/app.py`](server/app.py), [`assets/track.js`](assets/track.js)
+increments strictly anonymous daily counters (`visit` and `use` per page) — no
+cookies, no IP addresses, no User-Agents and no user inputs are stored.
 
 Each of the five on `fetch` names the hosts it contacts on its own page,
 before anything is sent. In two of them the traffic is the subject of the tool
@@ -33,14 +36,10 @@ restates its own rung live as that setting changes.
 
 ## Tools
 
-The index lists all built tools on a single open workbench grouped into three
-usefulness shelves (`Useful`, `Niche`, `Curiosities`) in ranked order `01`–`23`.
-Each tool page keeps its lede, meta description and card summary to one short
-line.
-
-### Useful
-
-Day-to-day utilities for documents, photos, planning, maps, inspection and sky checks.
+The index shows all 23 built tools together on one open workbench with inline
+filtering and honest topic tags (`Files & Print`, `Planning`, `Visual`, `Sound`,
+`Astronomy`, `Math & Code`). Each tool page keeps its lede, meta description
+and plate summary to one short line.
 
 - [PDF Toolkit](pdf-toolkit/) — merge, split, extract, reorder, delete and
   rotate PDF pages, with a preview of every page that can be dragged. The PDF
@@ -90,14 +89,13 @@ Day-to-day utilities for documents, photos, planning, maps, inspection and sky c
   remove. Works on batches or single files, and is lossless: the pixels are
   never re-encoded.
 
-- [Bridge Days](bridge-days/) — find long weekends, bridge days (*Fenstertage*)
-  and multi-day vacation stretches for a chosen year without leaving the
-  browser. Public holidays are computed directly from calendar rules and
-  Gregorian Easter (Austrian national holidays with optional *Landesfeiertage*
-  per Bundesland, plus Germany and Switzerland), alongside Austrian school
-  holidays by Bundesland so every break flags whether it overlaps a school
-  break or sits outside them. Select breaks to build a leave plan on the
-  twelve-month calendar and export the chosen dates as an `.ics` file.
+- [Bridge Days](bridge-days/) — find long weekends and true 1-day bridge days
+  (*Fenstertage*) for a chosen year without leaving the browser. Public holidays
+  are computed directly from calendar rules and Gregorian Easter (Austrian
+  national holidays with optional *Landesfeiertage* per Bundesland, plus Germany
+  and Switzerland), alongside Austrian school holidays by Bundesland so every
+  entry flags whether it overlaps a school break. Select entries to highlight
+  them on the twelve-month calendar and export them as an `.ics` file.
 
 - [Room Planner](room-planner/) — draw rooms to scale in centimetres, put
   doors and windows in their walls, and place furniture from a catalogue of
@@ -185,10 +183,6 @@ Day-to-day utilities for documents, photos, planning, maps, inspection and sky c
   can be given the free square or a corner of the page, and the line at the
   foot saying where the cards were made can be switched off. The PDF is one
   card per page and is written here without a library.
-
-### Niche
-
-Focused creative, audio and statistical workbenches.
 
 - [Random Numbers](random-numbers/) — draw from eleven distributions
   in up to ten dimensions, seeded and reproducible, with summary statistics and
@@ -392,10 +386,6 @@ Focused creative, audio and statistical workbenches.
   It is on `fetch` for two reasons, each behind its own button: converting a
   typed place name to coordinates, and reading the terrain. Enter coordinates
   and skip the horizon check and it opens no socket.
-
-### Curiosities
-
-Mathematical explorations, algorithmic benches and coding exercises.
 
 - [Fourier Drawing](fourier-atelier/) — drop in an SVG and watch a chain of
   rotating circles draw it as one unbroken line. The transform is the easy half.
@@ -889,14 +879,31 @@ Mathematical explorations, algorithmic benches and coding exercises.
 ## The index
 
 The homepage ([`index.html`](index.html), [`assets/workshop.js`](assets/workshop.js),
-[`assets/workshop.css`](assets/workshop.css)) renders every tool in rank order
-across the `Useful`, `Niche` and `Curiosities` shelves, with an inline `/` or
-`⌘K` live filter, tier tabs (`All`, `Useful`, `Niche`, `Curiosities`) and a
-top pinned strip backed by `localStorage['workshop-pinned']`.
+[`assets/workshop.css`](assets/workshop.css)) builds directly on PREPRINT,
+`assets/base.css` and `assets/site.css` — full-page halftone screen, nailed
+signboard wordmark with stamped `W`, swinging enamel ceiling lamp cut by the
+6px spine, and sturdy 2px ink plates with hard offset colour casts in a clean
+straight grid. All 23 tools appear together on one open tool wall with an
+inline `/` or `⌘K` live filter, topic filter tags (`All`, `Files & Print`,
+`Planning`, `Visual`, `Sound`, `Astronomy`, `Math & Code`) and a top pinned
+rail backed by `localStorage['workshop-pinned']`.
 
-Each tile shows the tool's SVG mark, name, short summary, pin toggle, rank
-number (`01`–`23`) and `local` or `fetch` custody label (plus `wip` when under
-construction).
+Each plate shows the tool's SVG mark, name, short summary, diamond pin toggle,
+primary topic register and `local` or `fetch` custody label (plus `wip` when
+under construction).
+
+## Self-hosting & anonymous counts
+
+The site remains pure static HTML, CSS and JS and can be served directly from a
+VPS with [`server/app.py`](server/app.py) (zero external dependencies; Python 3
+stdlib + SQLite). See [`server/README.md`](server/README.md) for systemd,
+Caddy and Nginx setup.
+
+[`assets/track.js`](assets/track.js) sends only `{ page, type: "visit" | "use" }`
+to `/api/hit`, firing `use` at most once per page load when a visitor actually
+interacts with a tool. No cookies, IPs, User-Agents or inputs are stored — only
+aggregate `(day, page, kind, n)` counters, viewable via `/stats` (token-gated)
+or `python3 server/app.py --dump`.
 
 ## Stack
 
@@ -985,9 +992,9 @@ declares must not change.
    `style.css`.
 3. At the end of `<body>`, load the tool's `script.js`, then
    `../assets/preprint/js/controls.js`, `../assets/lamp.js`,
-   `../assets/share.js` and `../assets/favourites.js`. The tool's script goes
-   first, so anything it builds at startup is in the DOM when the controls are
-   drawn.
+   `../assets/share.js`, `../assets/favourites.js` and `../assets/track.js`.
+   The tool's script goes first, so anything it builds at startup is in the DOM
+   when the controls are drawn.
 4. Give the page the shared header: a `.back-link` and a `.title-row` holding
    `h1.tool-title` plus the `[data-share]` and `[data-pin]` buttons, which key
    off the folder name. Copy the `.lamp` span and the `.lamp-switch` button
@@ -997,10 +1004,10 @@ declares must not change.
    rose, the flex, the head and the beam are four elements that turn about two
    points, and `assets/lamp.js` measures the geometry off them.
 5. Register the tool in [`assets/workshop.js`](assets/workshop.js) (`ICONS`
-   for its 24×24 SVG icon, and `TOOLS` with `{ slug, name, desc, tier, custody, keywords }`
-   placed at its usefulness rank inside `useful`, `niche` or `curiosities`), and
-   update the static tier counts in [`index.html`](index.html). Keep `desc`
-   identical to the tool's `<meta name="description">` and `.lede`.
+   for its 24×24 SVG icon, and `TOOLS` with `{ slug, name, desc, tags, custody, keywords }`),
+   and add its slug and use-event hooks to [`assets/track.js`](assets/track.js)
+   and `VALID_PAGES` in [`server/app.py`](server/app.py). Keep `desc` identical
+   to the tool's `<meta name="description">` and `.lede`.
 6. Set `custody` to the highest rung the tool reaches (`local` or `fetch`; `store`
    and `account` are defined in the scale above). Hosts contacted by `fetch`
    tools must be named on the tool's own page before any request fires.

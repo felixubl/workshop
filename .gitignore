@@ -26,3 +26,8 @@ node_modules/
 
 # JPL kernels the eclipse tools download; they live in ~/.skyfield-data
 *.bsp
+
+# Self-hosted stats server local database & secrets
+server/*.sqlite*
+server/*.db
+server/.env

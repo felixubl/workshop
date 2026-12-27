@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Stats — Felix' Workshop</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=5">
+<script src="/assets/preprint/js/mode.js"></script>
+<link rel="stylesheet" href="/assets/preprint/styles.css">
+<link rel="stylesheet" href="/assets/preprint/core.css">
+<link rel="stylesheet" href="/assets/preprint/controls.css">
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--pp-space-3);
+    margin-bottom: var(--pp-space-5);
+  }
+  @media (max-width: 680px) {
+    .stats-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  .kpi {
+    padding: 0.9rem 1rem;
+    background: var(--pp-surface);
+    border: var(--pp-rule-structure) solid var(--pp-edge);
+    border-radius: var(--pp-radius-lg);
+  }
+  .kpi__label {
+    font-family: var(--pp-font-mono);
+    font-size: var(--pp-size-label);
+    letter-spacing: var(--w-track-label);
+    text-transform: uppercase;
+    color: var(--pp-faint);
+  }
+  .kpi__val {
+    display: block;
+    margin-top: 0.25rem;
+    font-family: var(--pp-font-display);
+    font-weight: var(--pp-weight-head);
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+  .chart-card {
+    padding: 1rem;
+    background: var(--pp-surface);
+    border: var(--pp-rule-line) solid var(--pp-line);
+    border-radius: var(--pp-radius-lg);
+    margin-bottom: var(--pp-space-5);
+  }
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 140px;
+    padding-top: 0.5rem;
+    border-bottom: var(--pp-rule-line) solid var(--pp-line);
+  }
+  .bar-col {
+    flex: 1 1 0;
+    max-width: 28px;
+    min-width: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    height: 100%;
+    gap: 1px;
+  }
+  .bar-v {
+    background: var(--pp-plate-3);
+    min-height: 2px;
+  }
+  .bar-u {
+    background: var(--pp-plate-1);
+    min-height: 2px;
+  }
+  .bar-legend {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.55rem;
+    font-family: var(--pp-font-mono);
+    font-size: 0.72rem;
+    color: var(--pp-muted);
+  }
+  .swatch {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 0.35rem;
+    vertical-align: -1px;
+  }
+  .num { text-align: right; }
+  .token-box {
+    max-width: 420px;
+    display: flex;
+    gap: 0.6rem;
+    margin: 1rem 0;
+  }
+  .token-box input { flex: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <a class="back-link" href="/">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true"><path d="M13.5 8h-10M7.5 4l-4 4 4 4"></path></svg>
+        Felix' Workshop
+      </a>
+      <div class="title-row">
+        <h1 class="tool-title">Workshop Stats</h1>
+      </div>
+    </div>
+  </header>
+
+  <div class="spine"></div>
+
+  <p class="lede">Anonymous aggregate counts only — visits and tool uses.</p>
+
+  <div class="toolbar">
+    <div class="group">
+      <label>Window</label>
+      <button class="btn-ghost preset" type="button" data-days="7">7d</button>
+      <button class="btn-ghost preset is-active" type="button" data-days="30">30d</button>
+      <button class="btn-ghost preset" type="button" data-days="90">90d</button>
+      <button class="btn-ghost preset" type="button" data-days="all">All</button>
+    </div>
+    <div class="group">
+      <button class="btn-ghost preset" type="button" id="refreshBtn">Refresh</button>
+    </div>
+  </div>
+
+  <div id="authGate" hidden>
+    <p class="note">Enter your <code>WORKSHOP_STATS_TOKEN</code> to view counts.</p>
+    <form class="token-box" id="tokenForm">
+      <input class="field" type="password" id="tokenInput" placeholder="Stats token" autocomplete="off">
+      <button class="btn-primary" type="submit">Unlock</button>
+    </form>
+    <p class="hint" id="authError" hidden></p>
+  </div>
+
+  <div id="dashboard" hidden>
+    <section class="stats-grid">
+      <div class="kpi">
+        <span class="kpi__label">Total visits</span>
+        <strong class="kpi__val" id="kpiVisits">0</strong>
+      </div>
+      <div class="kpi">
+        <span class="kpi__label">Tool visits</span>
+        <strong class="kpi__val" id="kpiToolVisits">0</strong>
+      </div>
+      <div class="kpi">
+        <span class="kpi__label">Tool uses</span>
+        <strong class="kpi__val" id="kpiUses">0</strong>
+      </div>
+    </section>
+
+    <section class="chart-card">
+      <p class="section-label">Daily activity</p>
+      <div class="bars" id="dailyBars"></div>
+      <div class="bar-legend">
+        <span><i class="swatch" style="background:var(--pp-plate-3)"></i>Visits</span>
+        <span><i class="swatch" style="background:var(--pp-plate-1)"></i>Tool uses</span>
+      </div>
+    </section>
+
+    <section class="sheet">
+      <div class="sheet-cap">
+        <code>By page</code>
+        <span class="meta" id="windowMeta"></span>
+      </div>
+      <div class="sheet-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:46%;">Page</th>
+              <th class="num" style="width:18%;">Visits</th>
+              <th class="num" style="width:18%;">Uses</th>
+              <th class="num" style="width:18%;">Use rate</th>
+            </tr>
+          </thead>
+          <tbody id="pageRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var days = "30";
+  var token = "";
+  try {
+    token = sessionStorage.getItem("workshop-stats-token") || "";
+  } catch (e) {}
+
+  var authGate = document.getElementById("authGate");
+  var authError = document.getElementById("authError");
+  var tokenForm = document.getElementById("tokenForm");
+  var tokenInput = document.getElementById("tokenInput");
+  var dashboard = document.getElementById("dashboard");
+  var dayBtns = Array.prototype.slice.call(document.querySelectorAll("[data-days]"));
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function load() {
+    dayBtns.forEach(function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-days") === days);
+    });
+    var headers = {};
+    if (token) headers["Authorization"] = "Bearer " + token;
+    fetch("/api/stats?days=" + encodeURIComponent(days), { headers: headers, cache: "no-store" })
+      .then(function (res) {
+        if (res.status === 401) {
+          dashboard.hidden = true;
+          authGate.hidden = false;
+          authError.hidden = !token;
+          authError.textContent = token ? "Invalid token." : "";
+          return null;
+        }
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data) return;
+        authGate.hidden = true;
+        dashboard.hidden = false;
+        render(data);
+      })
+      .catch(function () {
+        authError.hidden = false;
+        authError.textContent = "Could not load /api/stats.";
+      });
+  }
+
+  function render(data) {
+    document.getElementById("kpiVisits").textContent = String(data.totals.visits);
+    document.getElementById("kpiToolVisits").textContent = String(data.totals.tool_visits);
+    document.getElementById("kpiUses").textContent = String(data.totals.tool_uses);
+    document.getElementById("windowMeta").textContent = data.since ? "since " + data.since : "all time";
+
+    var barsEl = document.getElementById("dailyBars");
+    var maxVal = 1;
+    data.by_day.forEach(function (d) {
+      if (d.visits > maxVal) maxVal = d.visits;
+      if (d.uses > maxVal) maxVal = d.uses;
+    });
+    if (!data.by_day.length) {
+      barsEl.innerHTML = '<span style="color:var(--pp-faint);font-family:var(--pp-font-mono);font-size:0.76rem;align-self:center;">No data yet.</span>';
+    } else {
+      barsEl.innerHTML = data.by_day.map(function (d) {
+        var vh = d.visits ? Math.max(4, Math.round((d.visits / maxVal) * 100)) : 0;
+        var uh = d.uses ? Math.max(4, Math.round((d.uses / maxVal) * 100)) : 0;
+        return (
+          '<div class="bar-col" data-tip="' + esc(d.day + " · " + d.visits + " visits · " + d.uses + " uses") + '">' +
+            (vh ? '<span class="bar-v" style="height:' + vh + '%"></span>' : '') +
+            (uh ? '<span class="bar-u" style="height:' + uh + '%"></span>' : '') +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    document.getElementById("pageRows").innerHTML = data.by_page.map(function (r) {
+      var rate = r.rate === null ? "—" : r.rate.toFixed(1) + "%";
+      return (
+        '<tr>' +
+          '<td>' + esc(r.page) + '</td>' +
+          '<td class="num">' + r.visits + '</td>' +
+          '<td class="num">' + r.uses + '</td>' +
+          '<td class="num">' + rate + '</td>' +
+        '</tr>'
+      );
+    }).join("");
+  }
+
+  dayBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      days = btn.getAttribute("data-days");
+      load();
+    });
+  });
+
+  document.getElementById("refreshBtn").addEventListener("click", load);
+
+  tokenForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    token = tokenInput.value.trim();
+    try { sessionStorage.setItem("workshop-stats-token", token); } catch (err) {}
+    load();
+  });
+
+  load();
+})();
+</script>
+<script src="/assets/preprint/js/controls.js"></script>
+</body>
+</html>

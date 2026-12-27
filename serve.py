@@ -9,9 +9,9 @@ reload is a real fetch.
 
     python3 serve.py [port]        default 8770
 
-Note that a browser caches the FAVICON separately from everything else, and
-often keeps it across a hard reload. If the tab icon looks stale, open
-/assets/favicon.svg directly in a tab, which forces the fetch.
+Also accepts POST /api/hit (204) so local previews never log 405 errors from
+assets/track.js. For full local SQLite stats + /stats dashboard, run:
+    python3 server/app.py --port 8771 --dev
 """
 import sys
 from functools import partial
@@ -19,14 +19,24 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 
 class NoCacheHandler(SimpleHTTPRequestHandler):
+    def do_POST(self):
+        if self.path.split('?', 1)[0] == '/api/hit':
+            length = int(self.headers.get('Content-Length', '0') or '0')
+            if 0 < length <= 1024:
+                self.rfile.read(length)
+            self.send_response(204)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
+        self.send_response(404)
+        self.end_headers()
+
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store, must-revalidate')
         self.send_header('Expires', '0')
         super().end_headers()
 
     def send_header(self, keyword, value):
-        # Drop the validators, or the browser will still ask and still be told
-        # nothing changed.
         if keyword.lower() in ('last-modified', 'etag'):
             return
         super().send_header(keyword, value)
