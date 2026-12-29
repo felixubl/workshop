@@ -43,6 +43,7 @@
   };
 
   var cat = null;      /* the catalogue, as loaded */
+  var varTable = {};   /* HR -> [id, lo, hi], the variable stars' ranges */
   var stars = null;    /* working array, with unit vectors */
   var scene = null;
   var ctx = ui.sky.getContext('2d');
@@ -149,7 +150,7 @@
       h[0] /= n; h[1] /= n; h[2] /= n;
       var aa = altAz(h);
       s.alt = aa.alt; s.az = aa.az; s._x = null;
-      if (s.mag <= limit && aa.alt > -2) drawn.push(s);
+      if (s.plotMag <= limit && aa.alt > -2) drawn.push(s);
     }
 
     var figures = [];
@@ -165,7 +166,7 @@
             /* A line joins two stars you can click, so both ends have to be
                drawn. Now that every star carries a position this has to be
                asked in magnitudes; a null alt no longer means "not drawn". */
-            if (a.mag > limit || b.mag > limit) continue;
+            if (a.plotMag > limit || b.plotMag > limit) continue;
             if (a.alt < -2 && b.alt < -2) continue;
             figures.push({ a: a, b: b, con: key,
                            highlight: state.selection && state.selection.con === key });
@@ -173,7 +174,7 @@
           }
           for (var r = 0; r < line.length; r++) {
             var st = stars[line[r]];
-            if (st.mag > limit) continue;
+            if (st.plotMag > limit) continue;
             var av = st.alt * RAD, azv = st.az * RAD, ca = Math.cos(av);
             sumX += ca * Math.cos(azv); sumY += ca * Math.sin(azv); sumZ += Math.sin(av);
             count++;
@@ -413,10 +414,18 @@
   /* ---- catalogue ----------------------------------------------------- */
 
   function loadCatalogue() {
-    return fetch('data/catalogue.json').then(function (r) {
-      if (!r.ok) throw new Error('catalogue ' + r.status);
-      return r.json();
-    }).then(function (data) {
+    return Promise.all([
+      fetch('data/catalogue.json').then(function (r) {
+        if (!r.ok) throw new Error('catalogue ' + r.status);
+        return r.json();
+      }),
+      /* The variable stars' ranges. A chart without them is still a chart, so
+         a missing or broken table costs the ranges and not the page. */
+      fetch('data/variables.json').then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+    ]).then(function (both) {
+      var data = both[0];
+      varTable = Variability.table(both[1]);
       cat = data;
       var ix = {};
       cat.meta.fields.forEach(function (n, i) { ix[n] = i; });
@@ -433,9 +442,15 @@
         var mdec = row[ix.pmdec] * Astro.ARCSEC;
         var eA = [-sa, ca, 0];
         var eD = [-sd * ca, -sd * sa, cd];
+        /* A variable star's catalogue magnitude is its maximum, so the mark
+           the chart draws and the magnitude the limit filters on are the
+           faint end of its range, not the one number. See variability.js. */
+        var vr = Variability.of(varTable, row[ix.hr]);
         return {
           row: row, mag: row[ix.mag], bv: row[ix.bv], hr: row[ix.hr],
           name: row[ix.name], con: cat.cons[row[ix.con]] ? cat.cons[row[ix.con]].ab : null,
+          variable: vr,
+          plotMag: Variability.plotted(row[ix.mag], vr),
           v: v,
           pm: [mra * eA[0] + mdec * eD[0], mra * eA[1] + mdec * eD[1], mra * eA[2] + mdec * eD[2]],
           alt: null, az: null
@@ -519,7 +534,14 @@
 
       /* The exact reduction, for the one object being read. */
       var exact = Astro.starOfDate(r[ix.ra], r[ix.dec], r[ix.pmra], r[ix.pmdec], scene.jdTt);
-      rows += row('magnitude', o.mag.toFixed(2));
+      /* A variable star's one catalogue magnitude is the magnitude it reaches
+         at its brightest. Printed alone it says the star is at 2.0 tonight,
+         which for T CrB has not been true since 1946; the range is what the
+         catalogue actually knows, and it is the whole reason this star is
+         worth a second look. */
+      var span = Variability.range(o.variable);
+      rows += row('magnitude', span || o.mag.toFixed(2));
+      if (o.variable && o.variable.id) rows += row('variable', o.variable.id);
       if (r[ix.ly]) rows += row('distance', r[ix.ly].toLocaleString() + ' light years');
       if (r[ix.sp] >= 0) rows += row('spectrum', cat.sp[r[ix.sp]]);
       if (glyph) rows += row('Bayer', glyph + sup + ' ' + (con ? con.ab : ''));
@@ -592,7 +614,7 @@
     var best = null, bestD = 1e9;
     for (var i = 0; i < stars.length; i++) {
       var s = stars[i];
-      if (s.mag > 5 || !s.con) continue;
+      if (s.plotMag > 5 || !s.con) continue;
       var d = Astro.angularSeparation(ra, dec, s.row[cat.ix.ra] * RAD, s.row[cat.ix.dec] * RAD);
       if (d < bestD) { bestD = d; best = s.con; }
     }
@@ -641,7 +663,8 @@
       /* Orion's English name is Orion. Printing it twice says nothing. */
       return { name: c.name, note: c.en === c.name ? 'figure' : c.en, mag: null };
     }
-    return { name: starLabel(o), note: o.con ? conName(o.con).name : '', mag: o.mag };
+    return { name: starLabel(o), note: o.con ? conName(o.con).name : '', mag: o.mag,
+             magText: Variability.range(o.variable) };
   }
 
   function keyOf(o, kind) {
@@ -707,7 +730,7 @@
       '<span class="sky-row-where">' +
       (o.alt > 0 ? compassWord(o.az) + ' ' + Math.round(o.alt) + '\u00b0' : 'below') +
       '</span>' +
-      '<span class="sky-row-mag">' + magnitude(d.mag) + '</span>' +
+      '<span class="sky-row-mag">' + (d.magText || magnitude(d.mag)) + '</span>' +
       '</button>';
   }
 
@@ -742,12 +765,21 @@
     /* Magnitude two rather than the chart's own limit: this list says what is
        up, and that does not change because you turned the drawing down. Two
        is roughly what survives a lit street. Five degrees, because anything
-       lower is behind a building. */
+       lower is behind a building.
+
+       A variable star is judged by what it can REACH and printed with the
+       range it reaches it over. T CrB does get to magnitude 2 -- twice in a
+       hundred and sixty years -- and a row saying "2.0" with no hint of the
+       10.8 is how it came to be offered as something to go outside for in the
+       middle of a minimum. */
     var bright = [];
     for (var i = 0; i < stars.length; i++) {
-      if (stars[i].mag <= 2.0 && stars[i].alt > 5) bright.push(stars[i]);
+      var s = stars[i];
+      if (Variability.reachable(s.mag, s.variable) <= 2.0 && s.alt > 5) bright.push(s);
     }
-    bright.sort(function (a, b) { return a.mag - b.mag; });
+    bright.sort(function (a, b) {
+      return Variability.reachable(a.mag, a.variable) - Variability.reachable(b.mag, b.variable);
+    });
     if (bright.length) {
       html += '<p class="up-head">the brightest stars</p>';
       bright.slice(0, 12).forEach(function (st) { html += rowHtml(st, 'star'); });
@@ -965,7 +997,7 @@
       var d = describe(hit.object, hit.kind);
       ui.skyHover.innerHTML = esc(d.name) +
         (d.note ? ' <em>' + esc(d.note) + '</em>' : '') +
-        (d.mag == null ? '' : ' <em>' + d.mag.toFixed(1) + '</em>');
+        (d.mag == null ? '' : ' <em>' + (d.magText || d.mag.toFixed(1)) + '</em>');
       ui.skyHover.hidden = false;
     }
     /* Anchored to the object rather than to the cursor. The pick radius is

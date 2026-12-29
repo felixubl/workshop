@@ -16,6 +16,7 @@
 <script src="/star-chart/js/astro.js"></script>
 <script src="/star-chart/js/ephem-data.js"></script>
 <script src="/star-chart/js/ephem.js"></script>
+<script src="/star-chart/js/variability.js"></script>
 <script src="/star-chart/js/selftest.js"></script>
 </head>
 <body style="margin:0;font:13px ui-monospace,monospace">
@@ -23,18 +24,28 @@
 
 <script>
 var out = document.getElementById('out');
+/* The catalogue checks read the same two files the page fetches. A browser
+   cannot require them the way node does, so they are handed to the same
+   assertions here. */
 setTimeout(function () {
   var t0 = Date.now();
   var lines = [];
-  StarChartSelftest(function (results, passed, total) {
-    results.forEach(function (r) {
-      lines.push((r.pass ? 'PASS  ' : 'FAIL  ') + r.name + (r.detail ? '  ::  ' + r.detail : ''));
-    });
-    lines.push('');
-    lines.push(passed + ' pass, ' + (total - passed) + ' fail, ' +
-               ((Date.now() - t0) / 1000).toFixed(1) + 's');
+  Promise.all([
+    fetch('/star-chart/data/catalogue.json').then(function (r) { return r.json(); }),
+    fetch('/star-chart/data/variables.json').then(function (r) { return r.json(); })
+  ]).then(function (both) {
+    StarChartSelftest(function (results, passed, total) {
+      results.forEach(function (r) {
+        lines.push((r.pass ? 'PASS  ' : 'FAIL  ') + r.name + (r.detail ? '  ::  ' + r.detail : ''));
+      });
+      lines.push('');
+      lines.push(passed + ' pass, ' + (total - passed) + ' fail, ' +
+                 ((Date.now() - t0) / 1000).toFixed(1) + 's');
+    }, { catalogue: both[0], variables: both[1] });
+    out.textContent = lines.join('\n');
+  }, function (e) {
+    out.textContent = 'could not load the catalogue: ' + e;
   });
-  out.textContent = lines.join('\n');
 }, 0);
 </script>
 </body>
