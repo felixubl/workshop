@@ -199,10 +199,14 @@
 
 /* One row idiom for both lists: a name, where to look, and how bright. The
    whole row is the control, because the name is the thing you want to press
-   and a separate button beside it would be a second target for one act. */
+   and a separate button beside it would be a second target for one act.
+
+   The magnitude column has to hold a variable star's range ("2.0-10.8"), which
+   is wider than the 4.5ch one number needs; it grows for that row and every
+   other row keeps its alignment against the right edge. */
 .sky-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content 4.5ch;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(4.5ch, max-content);
   align-items: baseline;
   gap: var(--pp-space-2) var(--pp-space-3);
   width: 100%;

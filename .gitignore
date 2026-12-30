@@ -24,6 +24,12 @@ node_modules/
 # and tools/abecedarian-corpus.mjs re-fetches into here when the cache is cold.
 .dict-cache/
 
+# The Star Chart's variable-star table is built from two VizieR tables of the
+# Bright Star Catalogue. Same arrangement again: the raw TSVs stay out, what
+# the build PUBLISHES -- star-chart/data/variables.json -- is committed, and
+# tools/star-chart-variables.mjs re-fetches into here when the cache is cold.
+.bsc-cache/
+
 # JPL kernels the eclipse tools download; they live in ~/.skyfield-data
 *.bsp
 

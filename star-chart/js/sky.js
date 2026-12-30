@@ -85,6 +85,11 @@ var Sky = (function () {
     return (0.55 + 0.62 * Math.pow(d, 0.86)) * zoom;
   }
 
+  /* Use the same magnitude for filtering and drawing. */
+  function drawnMag(s) {
+    return s.plotMag != null ? s.plotMag : s.mag;
+  }
+
   /* Five roles and no more, keyed off B-V. Past five an encoding stops sorting
      and starts decorating. The values are read from the page so the chart
      answers to the mode switch like everything else. */
@@ -196,7 +201,7 @@ var Sky = (function () {
       var st = scene.stars[j];
       var pt = project(view, g, st.alt, st.az);
       if (!pt || pt.cos < 0) { st._x = null; continue; }
-      var r = starRadius(st.mag, opts.limit, zoom);
+      var r = starRadius(drawnMag(st), opts.limit, zoom);
       ctx.fillStyle = mono ? p.ink : p.star[colourIndex(st.bv)];
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, r, 0, 2 * Math.PI);
@@ -341,10 +346,10 @@ var Sky = (function () {
     ctx.font = '12px var(--pp-font-mono, monospace)';
     ctx.fillStyle = p.ink;
     var named = scene.stars.filter(function (s) { return s.name && s._x != null; });
-    named.sort(function (a, b) { return a.mag - b.mag; });
+    named.sort(function (a, b) { return drawnMag(a) - drawnMag(b); });
     for (var i = 0; i < named.length && i < 40; i++) {
       var s = named[i];
-      if (s.mag > Math.min(opts.limit, 2.6) && view.fov > 60) continue;
+      if (drawnMag(s) > Math.min(opts.limit, 2.6) && view.fov > 60) continue;
       var w2 = ctx.measureText(s.name).width;
       if (!fits(s._x + s._r + 4, s._y - 7, w2, 14)) continue;
       ctx.fillText(s.name, s._x + s._r + 4, s._y);
