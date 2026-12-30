@@ -167,14 +167,13 @@ and plate summary to one short line.
   one set of assertions, against reference positions printed by Skyfield rather
   than by this tool.
 
-  A variable star is filed in the catalogue at the magnitude it reaches at its
-  *brightest*, and T Coronae Borealis is in it at 2.0 while it sits near 10 —
-  the range is in the catalogue's own remarks (`2.0 - 10.8`), and
-  [`star-chart/data/variables.json`](star-chart/data/variables.json) is that
-  table, built by [`tools/star-chart-variables.mjs`](tools/star-chart-variables.mjs).
-  A star whose range spans more than a magnitude is drawn at the faint end and
-  listed as "2.0–10.8" rather than as a number it is not at tonight; the rule
-  is in [`star-chart/js/variability.js`](star-chart/js/variability.js).
+  T Coronae Borealis has a catalogue magnitude of 2.0, but its VAR remark
+  gives a range of 2.0–10.8. The [build script](tools/star-chart-variables.mjs)
+  keeps variability markers and explicit V or v ranges in
+  [variables.json](star-chart/data/variables.json). For a range of at least
+  one magnitude, the [chart](star-chart/js/variability.js) uses the faint
+  end for drawing and shows the range in the list. These are catalogue
+  values, not live measurements.
 
   Nine thousand stars cannot each take the full reduction every frame, so the
   drawing path composes precession, nutation, the Earth's rotation and the

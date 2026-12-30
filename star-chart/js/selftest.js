@@ -77,12 +77,8 @@
     });
 
     /* ---- what the catalogue claims about the stars that change ---- */
-    /* T Coronae Borealis is the star that started this: V/50 files it at
-       magnitude 2.0 and its own VAR remark gives the range 2.0 - 10.8. Read
-       as one number, 2.0 is a magnitude-two star on every night of the
-       century, and it has been near 10 since 1946. The chart now draws it at
-       the faint end and prints the range; these are the assertions that keep
-       it that way. */
+    /* HR 5958 has magnitude 2.0 in the catalogue and a visual range
+       of 2.0 to 10.8 in its VAR remark. */
     if (!data) {
       ok('shipped catalogue loaded', false, 'none found: run under node, or pass it to run()');
     } else {
@@ -106,9 +102,15 @@
          row && Variability.reachable(row[ix.mag], tcrb) <= 2.0,
          'reaches ' + (row ? Variability.reachable(row[ix.mag], tcrb) : '?'));
 
-      /* The other direction. A variable whose range is narrower than the
-         threshold -- Betelgeuse, 0.4 to 1.3 -- and a star the catalogue does
-         not call variable at all both have to come through untouched. */
+      [3773, 2405].forEach(function (hr) {
+        var v = Variability.of(vars, hr);
+        ok('HR ' + hr + ' has no visual magnitude range',
+           !!v && v.lo === null && v.hi === null,
+           hr === 3773 ? '7 - 12d is a period' : 'only B and p ranges');
+      });
+      var mixed = Variability.of(vars, 65);
+      ok('HR 65 uses the V range even when B comes first',
+         !!mixed && mixed.lo === 6.07 && mixed.hi === 6.24, '6.07 - 6.24V');
       var betel = Variability.of(vars, 2061);
       ok('a range under the threshold is not a range', Variability.range(betel) === null &&
          Variability.plotted(0.5, betel) === 0.5,
@@ -129,7 +131,7 @@
       var lying = [];
       data.catalogue.stars.forEach(function (r) {
         var v = Variability.of(vars, r[ix.hr]);
-        if (v && v.hi != null && v.lo != null && v.hi - v.lo >= Variability.WIDE &&
+        if (Variability.wide(v) &&
             Variability.plotted(r[ix.mag], v) <= 2.0) lying.push(r[ix.hr]);
       });
       ok('no wide variable is left drawn as a magnitude-two star', lying.length === 0,

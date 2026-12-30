@@ -85,10 +85,7 @@ var Sky = (function () {
     return (0.55 + 0.62 * Math.pow(d, 0.86)) * zoom;
   }
 
-  /* The magnitude a star is drawn at. The scene puts the faint end of a wide
-     variable's range in plotMag, because the catalogue's own magnitude is the
-     star at its brightest and drawing that would be a claim about tonight
-     that the star does not keep. Stars that do not vary carry no plotMag. */
+  /* Use the same magnitude for filtering and drawing. */
   function drawnMag(s) {
     return s.plotMag != null ? s.plotMag : s.mag;
   }

@@ -442,9 +442,7 @@
         var mdec = row[ix.pmdec] * Astro.ARCSEC;
         var eA = [-sa, ca, 0];
         var eD = [-sd * ca, -sd * sa, cd];
-        /* A variable star's catalogue magnitude is its maximum, so the mark
-           the chart draws and the magnitude the limit filters on are the
-           faint end of its range, not the one number. See variability.js. */
+        /* Use the same magnitude to draw and filter a star. */
         var vr = Variability.of(varTable, row[ix.hr]);
         return {
           row: row, mag: row[ix.mag], bv: row[ix.bv], hr: row[ix.hr],
@@ -534,11 +532,7 @@
 
       /* The exact reduction, for the one object being read. */
       var exact = Astro.starOfDate(r[ix.ra], r[ix.dec], r[ix.pmra], r[ix.pmdec], scene.jdTt);
-      /* A variable star's one catalogue magnitude is the magnitude it reaches
-         at its brightest. Printed alone it says the star is at 2.0 tonight,
-         which for T CrB has not been true since 1946; the range is what the
-         catalogue actually knows, and it is the whole reason this star is
-         worth a second look. */
+      /* Show the visual range where a single magnitude would mislead. */
       var span = Variability.range(o.variable);
       rows += row('magnitude', span || o.mag.toFixed(2));
       if (o.variable && o.variable.id) rows += row('variable', o.variable.id);
@@ -767,11 +761,7 @@
        is roughly what survives a lit street. Five degrees, because anything
        lower is behind a building.
 
-       A variable star is judged by what it can REACH and printed with the
-       range it reaches it over. T CrB does get to magnitude 2 -- twice in a
-       hundred and sixty years -- and a row saying "2.0" with no hint of the
-       10.8 is how it came to be offered as something to go outside for in the
-       middle of a minimum. */
+       Use the bright end for eligibility and display the range. */
     var bright = [];
     for (var i = 0; i < stars.length; i++) {
       var s = stars[i];
